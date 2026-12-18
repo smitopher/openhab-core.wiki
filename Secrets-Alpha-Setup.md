@@ -1,7 +1,5 @@
 > **AI-drafted:** Claude wrote this page from my decisions and test results, and I reviewed it.
 
-# Alpha Setup
-
 This page installs the Secrets API alpha on a Linux host with a TPM.
 The alpha runs next to an existing openHAB installation, with its own directory, its own user data and port 8081.
 

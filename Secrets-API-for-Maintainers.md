@@ -1,7 +1,5 @@
 > **AI-drafted:** Claude wrote this page from my decisions and test results, and I reviewed it.
 
-# Secrets API for Maintainers
-
 This page is for reviewers.
 It shows the pull requests of the Secrets API in the order that they build on each other, and it describes how the alpha test release was built from them.
 The RFC [openhab/openhab-core#5990](https://github.com/openhab/openhab-core/issues/5990) has the design.

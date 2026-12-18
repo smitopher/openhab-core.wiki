@@ -1,7 +1,5 @@
 > **AI-drafted:** Claude wrote this page from my decisions and test results, and I reviewed it.
 
-# Alpha Runbook
-
 The runbook is a list of 14 tests for the alpha on Linux with a TPM.
 Each test creates one situation, such as a missing secret or a sealed OpenBao, and names the result that the design in the RFC requires.
 Together, the tests cover the path from a reference in a Thing to a value in OpenBao, and every failure on the way.

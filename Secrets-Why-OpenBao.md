@@ -1,7 +1,5 @@
 > **AI-drafted:** Claude wrote this page from my decisions and test results, and I reviewed it.
 
-# Why OpenBao
-
 The Secrets API keeps no secret in core.
 Add-ons of the new `secrets` type store and encrypt the secrets, and [OpenBao](https://openbao.org/) is the first one.
 This page explains the choice, and why the alpha connects to an external OpenBao server.

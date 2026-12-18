@@ -1,7 +1,5 @@
 > **AI-drafted:** Claude wrote these pages from my decisions and test results, and I reviewed them.
 
-# Secrets API for openHAB
-
 These pages describe the alpha of the openHAB Secrets API: phase 1 in openHAB core, and the OpenBao secrets add-on from phase 2.
 The design is in the RFC [openhab/openhab-core#5990](https://github.com/openhab/openhab-core/issues/5990).
 

@@ -1,7 +1,5 @@
 > **AI-drafted:** Claude wrote this page from my decisions and test results, and I reviewed it.
 
-# Alpha Examples
-
 These examples exercise the alpha after the [Alpha Setup](Secrets-Alpha-Setup).
 They use the default settings of the OpenBao add-on: KV version 2 at `secret/`, the prefix `openhab`, and the Transit key `openhab`.
 Run the `bao` commands with an administrator token, as the setup page describes.
