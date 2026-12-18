@@ -1,0 +1,65 @@
+> **AI-drafted:** Claude wrote this page from my decisions and test results, and I reviewed it.
+
+# Alpha Runbook
+
+The runbook is a list of 14 tests for the alpha on Linux with a TPM.
+Each test creates one situation, such as a missing secret or a sealed OpenBao, and names the result that the design in the RFC requires.
+Together, the tests cover the path from a reference in a Thing to a value in OpenBao, and every failure on the way.
+
+The full runbook is `docs/test-release-linux-tpm.md` on the branch `secrets-phase2-base` of `smitopher/openhab-core`.
+Install the alpha first, as [Alpha Setup](Secrets-Alpha-Setup) describes.
+
+## Last Run
+
+All 14 tests passed on 2026-12-18:
+
+- Ubuntu 26.04.1 with systemd 259 and Java 21.0.13
+- a Hyper-V VM with a virtual TPM and Secure Boot
+- an OpenBao 2.7.4 dev server with TLS on `127.0.0.1:8200`
+
+A virtual TPM is not a physical one, so the run does not replace a test on physical hardware.
+
+## The Test Binding
+
+Most tests use the Thing type `secretstest:check` of the test binding.
+Its Thing resolves its `secret` setting and compares the SHA-256 hash of the result with `expectedSha256`:
+
+- The Thing is `ONLINE` when the hashes match, and `OFFLINE` with `CONFIGURATION_ERROR` when they do not.
+- The channel `fingerprint` shows the first 8 hex digits of the hash, so a tester can compare values but never sees them.
+- The channel `channelCheck` does the same for a secret in the channel configuration.
+- The channel `save` writes the resolved configuration back, the way a binding does after it changes a setting.
+
+The binding never shows or logs the secret. The tests use the value `correct-horse`, whose hash starts with `9dca666e`.
+
+## The Tests
+
+| Test                         | What happens                                                                              | Expected result                                                                  | What it proves                                                                                           | PR     |
+| ---------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------ |
+| Backend is available         | openHAB starts with `backend=systemd-creds`.                                              | The settings page shows `systemd-creds`, and the log shows no warning.           | Core finds the TPM and the credential, and registers the platform secure storage.                        | B2     |
+| Add-ons are installed        | openHAB loads the two JAR files from `addons/`.                                           | Both add-ons show as installed.                                                  | The `secrets` add-on type works, and the add-on resolves against the storage service.                    | C2, B2 |
+| A secret resolves            | A file Thing refers to `${SECRET:openbao/test/router#password}`.                          | `ONLINE`, fingerprint `9dca666e`                                                 | The framework resolves a reference for the handler, and the add-on reads a KV field selected by `#`.     | A4, A5 |
+| A wrong value fails          | The value in OpenBao changes to `other`, and the Thing restarts.                          | `OFFLINE`, another fingerprint                                                   | The handler gets the current value, and the status never shows the value.                                | A5     |
+| A missing secret waits       | A Thing refers to a secret that does not exist.                                           | `UNINITIALIZED`, `HANDLER_CONFIGURATION_PENDING`, the reason `NOT_FOUND`         | The framework holds the Thing and does not give a placeholder to the handler.                            | A6     |
+| A pending Thing recovers     | The missing secret is added to OpenBao.                                                   | `ONLINE` without a restart                                                       | The framework retries a held Thing. In the last run, the Thing started about 2 seconds after the change. | A6     |
+| An encrypted value resolves  | A Thing has `${ENCRYPTED:openbao/vault:v1:…}`, encrypted with the context `<UID>/secret`. | `ONLINE`                                                                         | Transit decryption works with the context of the Thing and parameter.                                    | B1     |
+| A copied ciphertext fails    | The same ciphertext goes into a Thing with another UID.                                   | Held with `DECRYPTION_FAILED`                                                    | Key derivation binds a ciphertext to one Thing and parameter.                                            | B1     |
+| A channel setting resolves   | A channel configuration has a reference.                                                  | The item shows `9dca666e match`.                                                 | `getChannelConfig()` resolves references in channel configuration.                                       | A8     |
+| Saving keeps the reference   | A UI Thing saves its resolved configuration through the channel `save`.                   | `lastSaved` has a time, and `secret` still holds the reference.                  | Core turns a saved resolved value back into the reference, so no plaintext reaches storage.              | A7     |
+| OpenBao outage               | OpenBao is sealed with `bao operator seal`, and openHAB restarts.                         | Held with `UNAVAILABLE`, then `ONLINE` within about a minute after the unseal    | An outage is not a missing secret, and the Things recover by themselves.                                 | A6, B1 |
+| A missing credential         | The unit has no `LoadCredentialEncrypted=` line.                                          | A warning that `CREDENTIALS_DIRECTORY` is not set, the reason `UNKNOWN_PROVIDER` | Without hardware-backed storage, the add-on does not start, and core uses no fallback.                   | B2     |
+| A credential without the TPM | The `secret_id` is sealed with `--with-key=host`.                                         | "The TPM alone does not protect the credential", the reason `UNAVAILABLE`        | Core refuses a credential that a key file on disk also protects.                                         | B2     |
+
+After each failure test, the runbook restores the working state, and every Thing goes `ONLINE` again.
+
+## What the Runbook Does Not Cover
+
+- **`pkcs11`** with a YubiKey or another token (B3), and the TPM-sealed PIN (B4)
+- **Enrollment with a wrapping token,** which needs a writable backend such as `pkcs11`
+- **A physical TPM,** and a TPM-bound credential across a kernel or firmware update
+- **A production OpenBao server,** with real storage, unsealing and TLS certificates
+- **Real bindings.** The tests use only the test binding.
+
+## Report a Result
+
+Comment on the RFC [openhab/openhab-core#5990](https://github.com/openhab/openhab-core/issues/5990) with the test, your Linux release, systemd version, TPM type, and the log lines.
+Remove secret values and tokens from the log first.
