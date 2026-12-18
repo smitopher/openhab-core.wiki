@@ -5,6 +5,8 @@ The design is in the RFC [openhab/openhab-core#5990](https://github.com/openhab/
 
 The alpha contains unmerged code. Do not use it for a production installation.
 
+Download: [Secrets API alpha 1](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-1), a pre-release with the archive for Linux with a TPM.
+
 | Page                                                       | For                                                                                |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | [Secrets API for Maintainers](Secrets-API-for-Maintainers) | Reviewers: the pull request stack in core and add-ons, and how the alpha was built |

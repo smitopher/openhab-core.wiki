@@ -111,6 +111,7 @@ Unmerged core artifacts go into a separate Maven repository, so `~/.m2` keeps on
    ```
 
 A check compared the core JAR files in the distribution with the core build, and they were identical.
+The archive is the pre-release [Secrets API alpha 1](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-1). Its tag `secrets-alpha-1` points to the core commit of the build.
 
 ## What Was Tested
 

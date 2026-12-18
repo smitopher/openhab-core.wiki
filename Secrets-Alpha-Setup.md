@@ -26,7 +26,7 @@ The alpha contains unmerged code. Do not use it for a production installation, a
 
 - **A working TPM.** Run `systemd-analyze has-tpm2`. Before systemd 258, the command is `systemd-creds has-tpm2`. Each line of the output must start with `+`. If the driver line starts with `-`, the kernel has no TPM device.
 - **An OpenBao server with TLS,** and the `bao` CLI on the host. [Prepare OpenBao](#prepare-openbao) shows a dev server for a test.
-- **The alpha archive** `openhab-5.3.0-SNAPSHOT-secrets-test.tar.gz`. [Secrets API for Maintainers](Secrets-API-for-Maintainers#how-the-alpha-was-built) describes how to build it.
+- **The alpha archive** `openhab-5.3.0-SNAPSHOT-secrets-test.tar.gz`. Download it from the pre-release [Secrets API alpha 1](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-1), and check it against the `.sha256` file next to it. [Secrets API for Maintainers](Secrets-API-for-Maintainers#how-the-alpha-was-built) describes how to build it yourself.
 
 ## Prepare OpenBao
 
