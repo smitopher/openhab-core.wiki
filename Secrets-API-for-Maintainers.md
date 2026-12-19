@@ -1,7 +1,7 @@
 > **AI-drafted:** Claude wrote this page from my decisions and test results, and I reviewed it.
 
 This page is for reviewers.
-It shows the pull requests of the Secrets API in the order that they build on each other, and it describes how the alpha test release was built from them.
+It shows the pull requests of the Secrets API in the order that they build on each other, and it describes how the alpha test releases were built from them.
 The RFC [openhab/openhab-core#5990](https://github.com/openhab/openhab-core/issues/5990) has the design.
 
 ## Rules for the Stack
@@ -19,7 +19,7 @@ graph LR
   A5 --> A6
   A5 --> A7
   A5 --> A8
-  A2 --> B1 --> B2 --> B3 --> B4
+  A2 --> B1 --> B2 --> B3 --> B4 --> B5 --> B6
   C1 --> C2
 ```
 
@@ -38,6 +38,8 @@ graph LR
 | B2 | `secrets-b2-systemd-creds`          | Add platform secure storage with `systemd-creds`               | B1         | Done, opens after B1        |
 | B3 | `secrets-b3-pkcs11`                 | Add the `pkcs11` backend                                       | B2         | Done, opens after B2        |
 | B4 | `secrets-b4-tpm-pin`                | Read the `pkcs11` PIN from a TPM-sealed credential             | B3         | Done, opens after B3        |
+| B5 | `secrets-b5-cng`                    | Add the `cng` backend for Windows                              | B4         | Done, opens after B4        |
+| B6 | `secrets-b6-secure-enclave`         | Add the `secure-enclave` backend for macOS                     | B5         | Done, opens after B5        |
 | C2 | `secrets-c2-secrets-addon-type`     | Add the `secrets` add-on type                                  | C1         | Done, opens after C1        |
 
 The numbers are pull requests in `openhab/openhab-core`.
@@ -47,7 +49,7 @@ The other branches start from a local base that merges A2 and C1, because they n
 The B2 branch ends with the commit "Declare the platform secure storage service".
 It adds `Provide-Capability` for `PlatformSecureStorage` to the `bnd.bnd` file of the secrets bundle.
 Core registers that service without Declarative Services, so without the declaration an add-on that requires the service does not resolve.
-B3 and B4 have this commit through a merge.
+B3 to B6 have this commit through a merge.
 
 ## Add-ons: `smitopher/openhab-addons`
 
@@ -58,7 +60,7 @@ B3 and B4 have this commit through a merge.
 
 Both branches start from `openhab-addons` `main` at `89f990ef19`.
 
-- **OpenBao add-on.** It registers a `SecretProvider` and an `EncryptionProvider` with the id `openbao`. `${SECRET:}` reads KV version 2, and `${ENCRYPTED:}` uses Transit with key derivation. It logs in with AppRole, and the platform secure storage seals its `secret_id`. It registers its providers itself, without service properties, because Declarative Services would publish its settings there, including a wrapping token.
+- **OpenBao add-on.** The branch is at `8a912c8653`. It registers a `SecretProvider` and an `EncryptionProvider` with the id `openbao`. `${SECRET:}` reads KV version 2, and `${ENCRYPTED:}` uses Transit with key derivation. It logs in with AppRole, and the platform secure storage seals its `secret_id`. It registers its providers itself, without service properties, because Declarative Services would publish its settings there, including a wrapping token.
 - **Test binding.** Its Thing resolves a `secret` setting and goes online only when the SHA-256 of the result matches `expectedSha256`. It never shows the secret. A channel checks a secret in channel configuration, and a switch saves the resolved configuration back so that core must keep the reference.
 
 Static analysis reports one error for the OpenBao add-on: `addon.xml` uses the type `secrets`, which the published schema does not know yet. The error goes away when C2 is merged and openhab.org publishes the new schema.
@@ -117,28 +119,74 @@ The archive is the pre-release [Secrets API alpha 1](https://github.com/smitophe
 
 Alpha 2 uses the same steps with these changes:
 
-- **Core:** the branch `secrets-alpha-2` at `15dbb05d5`. It is `secrets-phase2-base` with B6 merged in, so it has all four backends.
-- **Add-ons:** the OpenBao add-on at `8a912c8653`, and the test binding at `1a9c7f7cb7`.
-- **Archives:** the same folder as a `.tar.gz` for Linux and as a `.zip` for Windows and macOS.
-- **Image:** the Debian Dockerfile of openhab-docker, with the build argument `OPENHAB_URL` from the branch `secrets-alpha-test` of the fork `smitopher/openhab-docker`. It downloads the alpha `.zip` instead of a released one. The image adds the packages `opensc-pkcs11` and `ykcs11`, and labels mark it as an unofficial test build.
+- **Core:** the branch `secrets-alpha-2` at `15dbb05d5`. It is `secrets-phase2-base` with B6 merged in, so it has all four backends. B6 brings B3, B4 and B5 with it.
+- **Add-ons:** the OpenBao add-on at `8a912c8653`, and the test binding at `1a9c7f7cb7`. Build them offline (`-o`). An online build downloads newer core snapshots from the openHAB repository, and those do not have the Secrets API.
+- **Distribution:** build with `-nsu` instead of `-P dev`. Maven then downloads only what is missing, such as the web UI, and does not replace the local core snapshots. The build leaves `distributions/openhab/target/openhab-5.3.0-SNAPSHOT.zip`. Extract it into a folder, and continue with step 4.
+- **Archives:** the same folder as a `.tar.gz` for Linux and as a `.zip` for Windows and macOS. Create the `.zip` with `zip -qrX`, which leaves out the extended attributes. Each archive has a `.sha256` file.
+- **Release:** the pre-release [Secrets API alpha 2](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-2). Its tag `secrets-alpha-2` points to `15dbb05d5`.
+
+The image `ghcr.io/smitopher/secrets-alpha:2` is built in two steps, on an x86-64 host with Docker and BuildKit (`docker-buildx`):
+
+1. **Base.** Build the Debian Dockerfile of openhab-docker from the branch `secrets-alpha-test` of the fork `smitopher/openhab-docker`. That branch adds the build argument `OPENHAB_URL`, which replaces the download of a released zip. Serve the alpha `.zip` on a local web server, and build on the host network:
+
+   ```bash
+   docker buildx build --load --network host -t secrets-alpha:2-base -f debian/Dockerfile \
+     --build-arg OPENHAB_VERSION=5.3.0-SNAPSHOT --build-arg JAVA_VERSION=21 \
+     --build-arg OPENHAB_URL=http://127.0.0.1:18080/openhab-5.3.0-SNAPSHOT-secrets-alpha-2.zip \
+     --label org.opencontainers.image.title="Secrets API alpha 2 - unofficial test build" \
+     --label org.opencontainers.image.description="Unofficial test build of unmerged openHAB code for the Secrets API RFC openhab/openhab-core#5990. Not an official openHAB image. Do not use in production." \
+     --label org.opencontainers.image.source="https://github.com/smitopher/openhab-core/tree/secrets-alpha-2" \
+     --label org.opencontainers.image.version="5.3.0-SNAPSHOT-secrets-alpha-2" .
+   ```
+
+   The alpha `.zip` already has the add-ons in `addons/`. The Dockerfile declares `/openhab/addons` as a volume, so Docker copies them into a new volume at the first start.
+
+1. **Token libraries.** Add the PKCS#11 libraries for a USB token:
+
+   ```dockerfile
+   FROM secrets-alpha:2-base
+   RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends opensc-pkcs11 ykcs11 && rm -rf /var/lib/apt/lists/*
+   ```
+
+   Tag the result as `ghcr.io/smitopher/secrets-alpha:2`, and push it. GHCR creates a new package as private, so make it public in the package settings.
+
+SoftHSM2 is not in the image, because it is not supported. The tests add it in a separate image that is never published.
 
 ## What Was Tested
 
-| Check                                                                 | Result                                                                         |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Unit tests of `config.core`, `thing` and `secrets` on the merged base | 247, 489 and 95 tests pass                                                     |
-| Integration tests of `org.openhab.core.thing.tests`                   | 282 run, 0 failures, 5 skipped                                                 |
-| OpenBao add-on                                                        | 81 tests pass. A separate test against a real OpenBao 2.7.3 dev server passes. |
-| Test binding                                                          | 13 tests pass                                                                  |
-| Alpha on Linux with a virtual TPM                                     | All 14 tests of the [runbook](Secrets-Alpha-Runbook) pass                      |
-| Alpha on Linux with a physical TPM                                    | 13 of the 14 runbook tests pass. One test needs the UI and did not run.        |
+| Check                                                                 | Result                                                                          |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Unit tests of `config.core`, `thing` and `secrets` on the merged base | 247, 489 and 95 tests pass                                                      |
+| Integration tests of `org.openhab.core.thing.tests`                   | 282 run, 0 failures, 5 skipped                                                  |
+| Unit tests of `secrets` on the branches B3, B4, B5 and B6             | 89, 104, 136 and 159 tests pass. B5 skips 2 and B6 skips 4 off their platform.  |
+| OpenBao add-on                                                        | 83 tests pass. A separate test against a real OpenBao 2.7.3 dev server passes.  |
+| Test binding                                                          | 13 tests pass                                                                   |
+| Alpha 1 on Linux with a virtual TPM                                   | All 14 tests of the [runbook](Secrets-Alpha-Runbook) pass                       |
+| Alpha 1 on Linux with a physical TPM                                  | 13 of the 14 runbook tests pass. One test needs the UI and did not run.         |
+| B3 with SoftHSM2 in WSL                                               | Sealing, opening and every refusal work after the fixes below                   |
+| Alpha 2 on Windows 11 with a firmware TPM 2.0                         | Enrollment, restart, references and a change of the service account pass        |
+| Alpha 2 on macOS 27.3 on an M2 Mac                                    | Enrollment, restart, references and locked folders pass                         |
+| Alpha 2 in Docker with SoftHSM2                                       | Enrollment, references, PIN file modes and a token library without a token pass |
 
 The first run was in a Hyper-V VM with a virtual TPM.
 The second run was on a mini PC with an Intel firmware TPM (PTT) and Secure Boot off, next to a production openHAB 5.3.0.M6 on the same host.
 The production instance kept running, with the same process, through the installation, the tests and four restarts of the alpha.
 The test that did not run, "Saving keeps the reference", needs a Thing that the UI creates. It passed in the VM.
-B2 has now run on a physical TPM. B3 and B4 still need a run with a hardware token before their pull requests open.
+B2 ran on a physical TPM, B5 on the TPM of Windows 11, and B6 on the Secure Enclave of an M2 Mac.
+B3 and B4 still need a run with a hardware token before their pull requests open. SoftHSM2 is a software token, so its runs do not count for that.
+Alpha 2 did not run on Linux with a TPM.
 
 ## Found During the Tests
 
+The tests found these defects in the Secrets API. Each one is fixed on its branch, with a test:
+
+- **B3: no value opened with SoftHSM2.** ECDH on the token makes a secret key object that the token marks as sensitive, so `SunPKCS11` could not read it. The backend now asks for a readable object.
+- **B3: a key without `CKA_DERIVE`** sealed values that it could not open, and the problem showed only at the first load. The backend now seals and opens a test value at every start.
+- **B3 and B4: PIN files.** The backend accepted a PIN file that every user could read, and an unreadable PIN file got an unclear message. It now refuses such a file, and its messages name the problem and the Compose, Swarm and Kubernetes cases.
+- **B5 and B6: another account or user.** After a change of the Windows service account, or with another macOS user, the warning only repeated the path of the sealed folder. It now says that another account probably sealed the values.
+- **OpenBao add-on: a used wrapping token.** The warning ran two sentences together and did not say what to do. It now names both cases: an expired token, and a token that somebody else used.
+
+These findings are outside the Secrets API:
+
+- **Karaf service wrapper on Windows.** `wrapper:install` writes a configuration for the folder layout of a plain Karaf, so the service does not start until the classpath and the openHAB folders are changed. [Alpha Setup: Windows](Secrets-Alpha-Setup-Windows) lists the changes. A stop of the service takes about 50 seconds.
 - **Creating a Thing through REST.** `POST /rest/things` returns HTTP 500 with a `NullPointerException` when the body has channels without `properties` and `defaultTags`. With those fields, it reports duplicate channels. It looks unrelated to the Secrets API, but nobody checked `main` for it yet. The test created the Thing without channels, and then set the channel configuration with `PUT`.
