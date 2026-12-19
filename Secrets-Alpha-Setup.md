@@ -11,6 +11,7 @@ The alpha contains unmerged code. Do not use it for a production installation, a
 
 - **A TPM 2.0.** A firmware TPM (AMD fTPM or Intel PTT) works. Enable it in the firmware settings if it is off.
 - **Without a TPM:** use a VM with a virtual TPM. The alpha passed its tests in a Hyper-V VM on Windows 11 Pro. See [A VM With a Virtual TPM](#a-vm-with-a-virtual-tpm).
+- **Tested hardware:** the alpha passed its tests with an Intel firmware TPM (PTT), next to a production openHAB on the same host.
 - **WSL 2 does not work.** It gets no TPM device, even when Windows has one.
 
 ### Software

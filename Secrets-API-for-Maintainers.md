@@ -122,10 +122,13 @@ The archive is the pre-release [Secrets API alpha 1](https://github.com/smitophe
 | OpenBao add-on                                                        | 81 tests pass. A separate test against a real OpenBao 2.7.3 dev server passes. |
 | Test binding                                                          | 13 tests pass                                                                  |
 | Alpha on Linux with a virtual TPM                                     | All 14 tests of the [runbook](Secrets-Alpha-Runbook) pass                      |
+| Alpha on Linux with a physical TPM                                    | 13 of the 14 runbook tests pass. One test needs the UI and did not run.        |
 
-The alpha ran in a Hyper-V VM with a virtual TPM.
-A virtual TPM is not a physical one.
-B2 still needs a run on a physical TPM, and B3 and B4 still need a run with a hardware token, before their pull requests open.
+The first run was in a Hyper-V VM with a virtual TPM.
+The second run was on a mini PC with an Intel firmware TPM (PTT) and Secure Boot off, next to a production openHAB 5.3.0.M6 on the same host.
+The production instance kept running, with the same process, through the installation, the tests and four restarts of the alpha.
+The test that did not run, "Saving keeps the reference", needs a Thing that the UI creates. It passed in the VM.
+B2 has now run on a physical TPM. B3 and B4 still need a run with a hardware token before their pull requests open.
 
 ## Found During the Tests
 

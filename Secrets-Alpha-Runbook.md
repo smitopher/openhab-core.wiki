@@ -7,15 +7,17 @@ Together, the tests cover the path from a reference in a Thing to a value in Ope
 The full runbook is `docs/test-release-linux-tpm.md` on the branch `secrets-phase2-base` of `smitopher/openhab-core`.
 Install the alpha first, as [Alpha Setup](Secrets-Alpha-Setup) describes.
 
-## Last Run
+## Last Runs
 
-All 14 tests passed on 2026-12-18:
+Both runs were on 2026-12-18, on Ubuntu 26.04.1 with systemd 259 and Java 21.0.13, against an OpenBao 2.7.4 dev server with TLS on `127.0.0.1:8200`.
 
-- Ubuntu 26.04.1 with systemd 259 and Java 21.0.13
-- a Hyper-V VM with a virtual TPM and Secure Boot
-- an OpenBao 2.7.4 dev server with TLS on `127.0.0.1:8200`
+| Host                                                                                      | Result                                                   |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| A Hyper-V VM with a virtual TPM and Secure Boot                                           | All 14 tests pass                                        |
+| A mini PC with an Intel firmware TPM (PTT), Secure Boot off, next to a production openHAB | 13 tests pass. "Saving keeps the reference" did not run. |
 
-A virtual TPM is not a physical one, so the run does not replace a test on physical hardware.
+The test "Saving keeps the reference" needs a Thing that the UI creates, and the second run used only files and the console.
+On the physical TPM, a pending Thing started 10 seconds after its secret was added, and the Things started 17 seconds after OpenBao was unsealed.
 
 ## The Test Binding
 
@@ -53,7 +55,7 @@ After each failure test, the runbook restores the working state, and every Thing
 
 - **`pkcs11`** with a YubiKey or another token (B3), and the TPM-sealed PIN (B4)
 - **Enrollment with a wrapping token,** which needs a writable backend such as `pkcs11`
-- **A physical TPM,** and a TPM-bound credential across a kernel or firmware update
+- **A TPM-bound credential across a kernel or firmware update,** and a discrete TPM chip
 - **A production OpenBao server,** with real storage, unsealing and TLS certificates
 - **Real bindings.** The tests use only the test binding.
 
