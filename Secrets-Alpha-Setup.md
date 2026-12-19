@@ -1,7 +1,7 @@
 > **AI-drafted:** Claude wrote this page from my decisions and test results, and I reviewed it.
 
 This page installs the Secrets API alpha on a Linux host with a TPM.
-The alpha runs next to an existing openHAB installation, with its own directory, its own user data and port 8081.
+The alpha runs next to an existing openHAB installation, with its own directory and its own user data. It moves its ports away from the defaults: HTTP 8081, HTTPS 8444, the language server 5008 and the Karaf console 8102.
 
 The alpha contains unmerged code. Do not use it for a production installation, and use test values only.
 
@@ -50,12 +50,14 @@ Start one with TLS on the loopback address, as a transient systemd unit:
 sudo install -d -m 0700 /var/lib/bao-dev
 openssl rand -hex 16 | sudo tee /root/bao-root > /dev/null
 sudo chmod 0600 /root/bao-root
-sudo systemd-run --unit=bao-dev sh -c 'exec bao server -dev -dev-tls -dev-tls-cert-dir=/var/lib/bao-dev -dev-listen-address=127.0.0.1:8200 -dev-root-token-id=$$(cat /root/bao-root)'
+sudo systemd-run --unit=bao-dev -p StandardOutput=append:/var/lib/bao-dev/server.log -p StandardError=append:/var/lib/bao-dev/server.log sh -c 'export BAO_DEV_ROOT_TOKEN_ID=$$(cat /root/bao-root); exec bao server -dev -dev-tls -dev-tls-cert-dir=/var/lib/bao-dev -dev-listen-address=127.0.0.1:8200'
 sudo install -m 0644 /var/lib/bao-dev/vault-ca.pem /etc/bao-dev-ca.pem
 ```
 
 The file `/root/bao-root` holds the root token of the dev server in plaintext. That is acceptable only for a throwaway test server.
 systemd reads `$$` as one `$`, so the shell in the unit reads the token from the file.
+The token goes into the environment of the server, not its command line, because every local user can read the command line of a process.
+The server prints its root token and unseal key, so its output goes to `/var/lib/bao-dev/server.log`, which only root can read, and not to the system journal.
 
 Set the environment for the administrator commands:
 
@@ -98,15 +100,23 @@ bao kv put -mount=secret openhab/test/router password=correct-horse
    For the dev server, the URL is `https://127.0.0.1:8200`, and the CA is `/etc/bao-dev-ca.pem`.
    Leave out `caCertificate` if the Java trust store already trusts the server certificate.
    The file does not end with a line break, so the block starts with an empty line.
+   The first line moves the language server of the alpha from port 5007 to 5008.
 
    ```bash
    sudo -u openhab-test tee -a /opt/openhab-test/conf/services/runtime.cfg <<EOF
 
+   org.openhab.lsp:port=5008
    org.openhab.secrets.platform:backend=systemd-creds
    org.openhab.secrets.openbao:url=https://bao.example.net:8200
    org.openhab.secrets.openbao:roleId=$ROLE_ID
    org.openhab.secrets.openbao:caCertificate=$(tr -d '\n' < /path/to/ca.pem)
    EOF
+   ```
+
+1. Move the Karaf console of the alpha from port 8101 to 8102, so that it does not clash with an existing installation:
+
+   ```bash
+   sudo -u openhab-test sed -i 's/^sshPort = 8101$/sshPort = 8102/' /opt/openhab-test/userdata/etc/org.apache.karaf.shell.cfg
    ```
 
 ## Seal the `secret_id` With the TPM

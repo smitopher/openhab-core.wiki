@@ -79,7 +79,7 @@ Thing secretstest:check:enc "Encrypted" [ secret="${ENCRYPTED:openbao/vault:v1:â
 
 ## Watch the Things
 
-In the Karaf console (`ssh -p 8101 openhab@localhost`):
+In the Karaf console of the alpha (`ssh -p 8102 openhab@localhost`):
 
 ```text
 openhab:things list
@@ -104,10 +104,10 @@ sudo systemctl restart openhab-test
 ```
 
 The Things wait with `UNAVAILABLE`, not `NOT_FOUND`, because an outage is not a missing secret.
-Unseal OpenBao again. A dev server writes its unseal key to its log:
+Unseal OpenBao again. The dev server of the setup page writes its unseal key to `/var/lib/bao-dev/server.log`:
 
 ```bash
-bao operator unseal "$(sudo journalctl -u bao-dev | sed -n 's/.*Unseal Key: //p' | tail -n 1)"
+bao operator unseal "$(sudo sed -n 's/.*Unseal Key: //p' /var/lib/bao-dev/server.log | tail -n 1)"
 ```
 
 The Things go `ONLINE` within about a minute.
