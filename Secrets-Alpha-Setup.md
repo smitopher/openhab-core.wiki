@@ -5,6 +5,8 @@ The alpha runs next to an existing openHAB installation, with its own directory 
 
 The alpha contains unmerged code. Do not use it for a production installation, and use test values only.
 
+**Docker and Kubernetes:** this alpha has no container image yet. An image for the `pkcs11` backend comes later. It goes to the GitHub Container Registry of the fork, `ghcr.io/smitopher/`, and not to Docker Hub. This page will link to it.
+
 ## Prerequisites
 
 ### Hardware
