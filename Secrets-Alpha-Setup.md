@@ -1,11 +1,12 @@
 > **AI-drafted:** Claude wrote this page from my decisions and test results, and I reviewed it.
 
 This page installs the Secrets API alpha on a Linux host with a TPM.
+Other platforms have their own pages: [Windows](Secrets-Alpha-Setup-Windows), [macOS](Secrets-Alpha-Setup-macOS), and [PKCS#11 tokens and Docker](Secrets-Alpha-Setup-PKCS11).
 The alpha runs next to an existing openHAB installation, with its own directory and its own user data. It moves its ports away from the defaults: HTTP 8081, HTTPS 8444, the language server 5008 and the Karaf console 8102.
 
 The alpha contains unmerged code. Do not use it for a production installation, and use test values only.
 
-**Docker and Kubernetes:** this alpha has no container image yet. An image for the `pkcs11` backend comes later. It goes to the GitHub Container Registry of the fork, `ghcr.io/smitopher/`, and not to Docker Hub. This page will link to it.
+**Docker and Kubernetes:** see [PKCS#11 tokens and Docker](Secrets-Alpha-Setup-PKCS11#docker) for the alpha image.
 
 ## Prerequisites
 
@@ -29,7 +30,7 @@ The alpha contains unmerged code. Do not use it for a production installation, a
 
 - **A working TPM.** Run `systemd-analyze has-tpm2`. Before systemd 258, the command is `systemd-creds has-tpm2`. Each line of the output must start with `+`. If the driver line starts with `-`, the kernel has no TPM device.
 - **An OpenBao server with TLS,** and the `bao` CLI on the host. [Prepare OpenBao](#prepare-openbao) shows a dev server for a test.
-- **The alpha archive** `openhab-5.3.0-SNAPSHOT-secrets-test.tar.gz`. Download it from the pre-release [Secrets API alpha 1](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-1), and check it against the `.sha256` file next to it. [Secrets API for Maintainers](Secrets-API-for-Maintainers#how-the-alpha-was-built) describes how to build it yourself.
+- **The alpha archive** `openhab-5.3.0-SNAPSHOT-secrets-alpha-2.tar.gz`. Download it from the pre-release [Secrets API alpha 2](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-2), and check it against the `.sha256` file next to it. [Secrets API for Maintainers](Secrets-API-for-Maintainers#how-the-alpha-was-built) describes how to build it yourself.
 
 ## Prepare OpenBao
 
@@ -95,7 +96,7 @@ bao kv put -mount=secret openhab/test/router password=correct-horse
 1. Extract the archive:
 
    ```bash
-   sudo -u openhab-test tar -xzf openhab-5.3.0-SNAPSHOT-secrets-test.tar.gz -C /opt/openhab-test
+   sudo -u openhab-test tar -xzf openhab-5.3.0-SNAPSHOT-secrets-alpha-2.tar.gz -C /opt/openhab-test
    ```
 
 1. Set the platform storage backend and the add-on settings in `conf/services/runtime.cfg`.

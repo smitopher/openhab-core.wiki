@@ -113,6 +113,15 @@ Unmerged core artifacts go into a separate Maven repository, so `~/.m2` keeps on
 A check compared the core JAR files in the distribution with the core build, and they were identical.
 The archive is the pre-release [Secrets API alpha 1](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-1). Its tag `secrets-alpha-1` points to the core commit of the build.
 
+### Alpha 2
+
+Alpha 2 uses the same steps with these changes:
+
+- **Core:** the branch `secrets-alpha-2` at `15dbb05d5`. It is `secrets-phase2-base` with B6 merged in, so it has all four backends.
+- **Add-ons:** the OpenBao add-on at `8a912c8653`, and the test binding at `1a9c7f7cb7`.
+- **Archives:** the same folder as a `.tar.gz` for Linux and as a `.zip` for Windows and macOS.
+- **Image:** the Debian Dockerfile of openhab-docker, with the build argument `OPENHAB_URL` from the branch `secrets-alpha-test` of the fork `smitopher/openhab-docker`. It downloads the alpha `.zip` instead of a released one. The image adds the packages `opensc-pkcs11` and `ykcs11`, and labels mark it as an unofficial test build.
+
 ## What Was Tested
 
 | Check                                                                 | Result                                                                         |

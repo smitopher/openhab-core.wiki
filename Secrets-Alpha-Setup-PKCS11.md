@@ -1,0 +1,110 @@
+> **AI-drafted:** Claude wrote this page from my decisions and test results, and I reviewed it.
+
+This page configures the `pkcs11` backend of the Secrets API alpha, on a host or in a Docker container.
+`pkcs11` keeps an EC key on a token, such as a YubiKey, a secure element or an HSM, and reaches it through the `SunPKCS11` provider of Java.
+Use it where no other backend fits: in a container, on a Raspberry Pi without a TPM board, or on an Intel Mac.
+
+The alpha contains unmerged code. Do not use it for a production installation, and use test values only.
+
+**Test status.** The alpha 2 tests ran `pkcs11` only with SoftHSM2, a software token, on Linux and in Docker. No test with a hardware token ran yet. A report from a YubiKey or another token helps.
+
+## Prerequisites
+
+- **A token with an EC P-256 key** that has the `CKA_DERIVE` attribute, which allows ECDH. See [Create the Key](#create-the-key).
+- **The PKCS#11 library of the token**, for example `libykcs11.so` for a YubiKey, or `opensc-pkcs11.so` from OpenSC.
+- **The PIN of the token in a file** that only the openHAB user can read. On a Linux host with a TPM and systemd, seal the PIN with `systemd-creds` instead, as [The PIN on a Host With a TPM](#the-pin-on-a-host-with-a-tpm) describes.
+- **An OpenBao server with TLS**, as [Alpha Setup](Secrets-Alpha-Setup#prepare-openbao) describes.
+
+## Create the Key
+
+The backend needs an EC P-256 key with `CKA_DERIVE`.
+A key without it seals values that it cannot open, so the backend seals and opens a test value at every start and refuses such a key.
+
+`keytool -genkeypair` makes a key without `CKA_DERIVE`.
+To make a key that works, give `keytool` a `SunPKCS11` configuration with the attribute:
+
+```text
+name = Token
+library = /path/to/the/pkcs11/library.so
+slotListIndex = 0
+attributes(generate, CKO_PRIVATE_KEY, CKK_EC) = {
+  CKA_DERIVE = true
+}
+```
+
+```bash
+keytool -genkeypair -alias openhab -keyalg EC -groupname secp256r1 -dname CN=openhab -validity 3650 \
+  -keystore NONE -storetype PKCS11 -addprovider SunPKCS11 -providerArg token.cfg -storepass:file pin.txt
+```
+
+Some tokens create keys only with their own tools. Check that the key has `CKA_DERIVE`, for example with `pkcs11-tool --list-objects`.
+
+## Settings
+
+Add the backend settings to `conf/services/runtime.cfg`:
+
+```text
+org.openhab.secrets.platform:backend=pkcs11
+org.openhab.secrets.platform:pkcs11Library=/path/to/the/pkcs11/library.so
+org.openhab.secrets.platform:pkcs11KeyAlias=openhab
+org.openhab.secrets.platform:pkcs11PinFile=/path/to/pin
+```
+
+The backend refuses a PIN file that every user can read or change.
+It allows read access for the group of the file.
+It logs in once at each start, and never retries a refused PIN, because each failed login uses one PIN attempt.
+
+## Enroll With OpenBao
+
+`pkcs11` can store values, so openHAB enrolls itself with a single-use wrapping token, as [Alpha Setup on Windows](Secrets-Alpha-Setup-Windows#enroll-with-openbao) describes.
+The log then shows `openHAB is enrolled with OpenBao, and the secret_id is sealed with 'pkcs11'`.
+
+## The PIN on a Host With a TPM
+
+On a Linux host with a TPM and systemd, the backend refuses a PIN file.
+Seal the PIN as a `systemd-creds` credential, the same way as the `secret_id` in [Alpha Setup](Secrets-Alpha-Setup#seal-the-secret_id-with-the-tpm), and name the credential in the setting `pkcs11PinCredential` instead of `pkcs11PinFile`.
+
+## Docker
+
+The alpha image is `ghcr.io/smitopher/secrets-alpha:2`. It is an unofficial test build of unmerged code, based on the openhab-docker image for Debian.
+It runs openHAB as the user and group 9001, like the official image.
+It contains the OpenBao add-on and the test binding, and Docker copies them into the `addons` volume at the first start. Do not mount a host folder on `/openhab/addons`, because that hides them.
+The image is built for x86-64 only.
+
+- **The PKCS#11 library.** The image contains OpenSC and the YubiKey library `libykcs11`. For another token, build an image on top of it.
+- **The token.** A USB token needs the PC/SC service of the host. Mount its socket with `-v /run/pcscd:/run/pcscd`. Without a reachable token, `libykcs11` fails with `CKR_DEVICE_ERROR`, and openHAB logs `Cannot load the PKCS#11 library`.
+- **The PIN file** comes in as a secret. Its mode decides whether the backend accepts it:
+  - **Docker Compose** mounts a file secret from the host and keeps the owner and the mode of the host file. Give the host file the owner 9001 and mode 0400, or the group 9001 and mode 0440.
+  - **Docker Swarm** gives a secret the mode 0444 by default, which the backend refuses. Set `mode: 0440` and `gid: "9001"` on the secret.
+  - **Kubernetes** gives a secret the mode 0644 by default. Set `defaultMode: 0440` on the volume and `fsGroup: 9001` in the security context of the pod.
+- **SoftHSM2** keeps its token in a directory. Give that directory to the user 9001. Otherwise the library fails with `CKR_GENERAL_ERROR`, and openHAB logs `Cannot load the PKCS#11 library`.
+
+A Compose example for a YubiKey on the host:
+
+```yaml
+services:
+  openhab:
+    image: ghcr.io/smitopher/secrets-alpha:2
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ./conf:/openhab/conf
+      - ./userdata:/openhab/userdata
+      - addons:/openhab/addons
+      - /run/pcscd:/run/pcscd
+    secrets:
+      - pkcs11-pin
+volumes:
+  addons:
+secrets:
+  pkcs11-pin:
+    file: ./pin
+```
+
+With this file, `pkcs11PinFile` is `/run/secrets/pkcs11-pin`.
+
+## SoftHSM2
+
+SoftHSM2 is a software token. It can stand in for a token in a test, but it is not supported, because its keys and its PIN are files on disk.
+Anyone who copies both can open every sealed value.
+[RFC: Platform support](https://github.com/openhab/openhab-core/issues/5990) describes the limits.

@@ -1,6 +1,6 @@
 > **AI-drafted:** Claude wrote this page from my decisions and test results, and I reviewed it.
 
-The runbook is a list of 14 tests for the alpha on Linux with a TPM.
+The runbook is a list of 14 tests for the alpha on Linux with a TPM. Alpha 2 also ran on Windows, macOS and in Docker, with the tests that apply there.
 Each test creates one situation, such as a missing secret or a sealed OpenBao, and names the result that the design in the RFC requires.
 Together, the tests cover the path from a reference in a Thing to a value in OpenBao, and every failure on the way.
 
@@ -15,6 +15,14 @@ Both runs were on 2026-12-18, on Ubuntu 26.04.1 with systemd 259 and Java 21.0.1
 | ----------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | A Hyper-V VM with a virtual TPM and Secure Boot                                           | All 14 tests pass                                        |
 | A mini PC with an Intel firmware TPM (PTT), Secure Boot off, next to a production openHAB | 13 tests pass. "Saving keeps the reference" did not run. |
+
+Alpha 2 ran on 2026-12-19 against an OpenBao 2.7.4 dev server with TLS. On each platform, openHAB enrolled with a single-use wrapping token and sealed the `secret_id` with its backend. After a restart, a `${SECRET:}` and an `${ENCRYPTED:}` reference resolved, and no plaintext reached `userdata` or `conf`.
+
+| Platform                                                                | Backend          | Extra result                                                                                                                               |
+| ----------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Windows 11 with a firmware TPM 2.0, as the service `NT SERVICE\openHAB` | `cng`            | Only the service account can read the sealed folder. As LocalSystem, the backend is unavailable, and it works again after the switch back. |
+| macOS 27.3 on an M2 Mac                                                 | `secure-enclave` | The key file has mode 600. A user who cannot read the folders gets a warning, and references wait with `UNKNOWN_PROVIDER`.                 |
+| Docker 29 in WSL, the alpha image with SoftHSM2 added                   | `pkcs11`         | The add-ons came from the image. A wrapping token that somebody else used first leaves the stored `secret_id` alone.                       |
 
 The test "Saving keeps the reference" needs a Thing that the UI creates, and the second run used only files and the console.
 On the physical TPM, a pending Thing started 10 seconds after its secret was added, and the Things started 17 seconds after OpenBao was unsealed.
@@ -53,8 +61,7 @@ After each failure test, the runbook restores the working state, and every Thing
 
 ## What the Runbook Does Not Cover
 
-- **`pkcs11`** with a YubiKey or another token (B3), and the TPM-sealed PIN (B4)
-- **Enrollment with a wrapping token,** which needs a writable backend such as `pkcs11`
+- **`pkcs11`** with a YubiKey or another hardware token (B3), and the TPM-sealed PIN (B4). Alpha 2 ran `pkcs11` only with SoftHSM2.
 - **A TPM-bound credential across a kernel or firmware update,** and a discrete TPM chip
 - **A production OpenBao server,** with real storage, unsealing and TLS certificates
 - **Real bindings.** The tests use only the test binding.
