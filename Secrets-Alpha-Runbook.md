@@ -1,6 +1,6 @@
 > **AI-drafted:** Claude wrote this page from my decisions and test results, and I reviewed it.
 
-The runbook is a list of 14 tests for the alpha on Linux with a TPM. Alpha 2 also ran on Windows, macOS and in Docker, with the tests that apply there.
+The runbook is a list of 14 tests for the alpha on Linux with a TPM. Alpha 2.1 passed them on a physical TPM, and alpha 2 also ran on Windows, macOS and in Docker, with the tests that apply there.
 Each test creates one situation, such as a missing secret or a sealed OpenBao, and names the result that the design in the RFC requires.
 Together, the tests cover the path from a reference in a Thing to a value in OpenBao, and every failure on the way.
 
@@ -24,8 +24,16 @@ Alpha 2 ran on 2026-12-19 against an OpenBao 2.7.4 dev server with TLS. On each 
 | macOS 27.3 on an M2 Mac                                                 | `secure-enclave` | The key file has mode 600. A user who cannot read the folders gets a warning, and references wait with `UNKNOWN_PROVIDER`.                 |
 | Docker 29 in WSL, the alpha image with SoftHSM2 added                   | `pkcs11`         | The add-ons came from the image. A wrapping token that somebody else used first leaves the stored `secret_id` alone.                       |
 
-The test "Saving keeps the reference" needs a Thing that the UI creates, and the second run used only files and the console.
-On the physical TPM, a pending Thing started 10 seconds after its secret was added, and the Things started 17 seconds after OpenBao was unsealed.
+Alpha 2.1 ran on 2026-12-19 on the same mini PC, with the same versions, against a new OpenBao 2.7.4 dev server. It was installed from the published release, next to the production openHAB 5.3.0.RC1, which kept the same process through the whole run.
+
+| Host                                                                                    | Result                                                                                                   |
+| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| A mini PC with an Intel firmware TPM (PTT), Secure Boot off, next to production openHAB | All 13 tests of the test script pass. "Saving keeps the reference" is not in the script and did not run. |
+
+In this run, a pending Thing started 10 seconds after its secret was added, and the Things started 10 seconds after OpenBao was unsealed. No file in `userdata` held a secret value.
+
+The test "Saving keeps the reference" needs a Thing that the UI creates, and the runs on the mini PC used only files and the console.
+In the alpha 1 run on the mini PC, the test "A channel setting resolves" did not pass at first. The cause was the test script: it sent the text `REFRESH` to a String item, which replaced the state of the item. The alpha 2.1 run reads the item without a command, and the test passes.
 
 ## The Test Binding
 
