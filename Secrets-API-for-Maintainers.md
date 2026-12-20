@@ -177,12 +177,12 @@ Alpha 2.1 has the same Secrets API code as alpha 2, with the current upstream co
 | Alpha 2 on Windows 11 with a firmware TPM 2.0                         | Enrollment, restart, references and a change of the service account pass        |
 | Alpha 2 on macOS 27.3 on an M2 Mac                                    | Enrollment, restart, references and locked folders pass                         |
 | Alpha 2 in Docker with SoftHSM2                                       | Enrollment, references, PIN file modes and a token library without a token pass |
-| Alpha 2.1 on Linux with a physical TPM                                | All 13 checks of the test script pass, next to production                       |
+| Alpha 2.1 on Linux with a physical TPM                                | Every runbook test passes, next to production                                   |
 
 The first run was in a Hyper-V VM with a virtual TPM.
 The second run was on a mini PC with an Intel firmware TPM (PTT) and Secure Boot off, next to a production openHAB 5.3.0.M6 on the same host.
 The production instance kept running, with the same process, through the installation, the tests and four restarts of the alpha.
-The test that did not run, "Saving keeps the reference", needs a Thing that the UI creates. It passed in the VM.
+The test that did not run, "Saving keeps the reference", needs a Thing that the UI creates. It passed in the VM, and later with alpha 2.1 on the physical TPM.
 B2 ran on a physical TPM, B5 on the TPM of Windows 11, and B6 on the Secure Enclave of an M2 Mac.
 B3 and B4 still need a run with a hardware token before their pull requests open. SoftHSM2 is a software token, so its runs do not count for that.
 Alpha 2.1 passed the test script on the physical TPM of the mini PC. So all four backends ran on alpha 2 or 2.1, `pkcs11` only with SoftHSM2.

@@ -28,11 +28,11 @@ Alpha 2.1 ran on 2026-12-19 on the same mini PC, with the same versions, against
 
 | Host                                                                                    | Result                                                                                                   |
 | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| A mini PC with an Intel firmware TPM (PTT), Secure Boot off, next to production openHAB | All 13 tests of the test script pass. "Saving keeps the reference" is not in the script and did not run. |
+| A mini PC with an Intel firmware TPM (PTT), Secure Boot off, next to production openHAB | All 13 checks of the test script pass, and "Saving keeps the reference" passes in a separate run.        |
 
 In this run, a pending Thing started 10 seconds after its secret was added, and the Things started 10 seconds after OpenBao was unsealed. No file in `userdata` held a secret value.
 
-The test "Saving keeps the reference" needs a Thing that the UI creates, and the runs on the mini PC used only files and the console.
+The test "Saving keeps the reference" needs a Thing that the UI creates. The alpha 2.1 run created one through the REST API, with a test administrator account, and linked a Switch item to the channel `save`. After the item got `ON`, `lastSaved` held a time, and `secret` still held the reference in the REST API and in the JSON database.
 In the alpha 1 run on the mini PC, the test "A channel setting resolves" did not pass at first. The cause was the test script: it sent the text `REFRESH` to a String item, which replaced the state of the item. The alpha 2.1 run reads the item without a command, and the test passes.
 
 ## The Test Binding
