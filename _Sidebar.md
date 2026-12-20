@@ -9,5 +9,5 @@
 - [Alpha Runbook](Secrets-Alpha-Runbook)
 - [Alpha Examples](Secrets-Alpha-Examples)
 - [Why OpenBao](Secrets-Why-OpenBao)
-- [Download alpha 2](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-2)
+- [Download alpha 2.1](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-2.1)
 - [RFC #5990](https://github.com/openhab/openhab-core/issues/5990)

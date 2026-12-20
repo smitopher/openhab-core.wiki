@@ -12,7 +12,7 @@ The alpha contains unmerged code. Do not use it for a production installation, a
 - **Java 21.** The alpha was tested with Eclipse Temurin 21.0.13.
 - **An administrator PowerShell** for the service commands.
 - **An OpenBao server with TLS**, which the Windows host can reach. [Alpha Setup](Secrets-Alpha-Setup#prepare-openbao) shows how to prepare one. The dev server there runs on Linux. The test used one in Docker on the same host.
-- **The alpha archive** `openhab-5.3.0-SNAPSHOT-secrets-alpha-2.zip`, from the pre-release Secrets API alpha 2. Check it against the `.sha256` file next to it.
+- **The alpha archive** `openhab-5.3.0-SNAPSHOT-secrets-alpha-2.1.zip`, from the pre-release [Secrets API alpha 2.1](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-2.1). Check it against the `.sha256` file next to it.
 
 ## Why openHAB Runs as a Service
 
@@ -32,7 +32,7 @@ The commands use the folder `C:\opt\openhab-alpha`. Another folder works too.
 
    ```powershell
    $OH = 'C:\opt\openhab-alpha'
-   Expand-Archive -Path openhab-5.3.0-SNAPSHOT-secrets-alpha-2.zip -DestinationPath $OH
+   Expand-Archive -Path openhab-5.3.0-SNAPSHOT-secrets-alpha-2.1.zip -DestinationPath $OH
    ```
 
    The add-ons are already in `$OH\addons`.

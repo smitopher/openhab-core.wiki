@@ -66,7 +66,7 @@ Seal the PIN as a `systemd-creds` credential, the same way as the `secret_id` in
 
 ## Docker
 
-The alpha image is `ghcr.io/smitopher/secrets-alpha:2`. It is an unofficial test build of unmerged code, based on the openhab-docker image for Debian.
+The alpha image is `ghcr.io/smitopher/secrets-alpha:2.1`. It is an unofficial test build of unmerged code, based on the openhab-docker image for Debian.
 It runs openHAB as the user and group 9001, like the official image.
 It contains the OpenBao add-on and the test binding, and Docker copies them into the `addons` volume at the first start. Do not mount a host folder on `/openhab/addons`, because that hides them.
 The image is built for x86-64 only.
@@ -84,7 +84,7 @@ A Compose example for a YubiKey on the host:
 ```yaml
 services:
   openhab:
-    image: ghcr.io/smitopher/secrets-alpha:2
+    image: ghcr.io/smitopher/secrets-alpha:2.1
     ports:
       - "127.0.0.1:8081:8080"
     volumes:

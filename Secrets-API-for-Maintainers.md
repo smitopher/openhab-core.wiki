@@ -152,6 +152,16 @@ The image `ghcr.io/smitopher/secrets-alpha:2` is built in two steps, on an x86-6
 
 SoftHSM2 is not in the image, because it is not supported. The tests add it in a separate image that is never published.
 
+### Alpha 2.1
+
+Alpha 2.1 has the same Secrets API code as alpha 2, with the current upstream code merged in:
+
+- **Core:** the branch `secrets-alpha-2.1` at `73ea7b5d1`. It is `secrets-alpha-2` with openhab-core `main` at `90d6cc445` merged in. The branches of the pull requests stay as they are, because a rebase would rewrite branches that are in review.
+- **Add-ons:** the same commits as alpha 2, built again against this core.
+- **Distribution:** openhab-distro `main` at `7705293`.
+- **Release:** the pre-release [Secrets API alpha 2.1](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-2.1). Its tag `secrets-alpha-2.1` points to `73ea7b5d1`.
+- **Image:** `ghcr.io/smitopher/secrets-alpha:2.1`, built with the same two steps and with `2.1` in the tags and labels. The tag `2` still points to the alpha 2 image.
+
 ## What Was Tested
 
 | Check                                                                 | Result                                                                          |

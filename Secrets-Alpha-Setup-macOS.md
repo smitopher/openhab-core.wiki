@@ -11,7 +11,7 @@ The alpha contains unmerged code. Do not use it for a production installation, a
 - **A Mac with Apple Silicon.** The alpha was tested on an M2 Mac with macOS 27.3. Intel Macs are not supported: they have no TPM, and only those with a T2 chip have a Secure Enclave. On an Intel Mac, use `pkcs11` with a USB token, as [Alpha Setup With PKCS#11](Secrets-Alpha-Setup-PKCS11) describes.
 - **Java 21.** The alpha was tested with Eclipse Temurin 21.0.13.
 - **An OpenBao server with TLS**, which the Mac can reach. [Alpha Setup](Secrets-Alpha-Setup#prepare-openbao) shows how to prepare one.
-- **The alpha archive** `openhab-5.3.0-SNAPSHOT-secrets-alpha-2.zip`, from the pre-release Secrets API alpha 2. Check it against the `.sha256` file next to it.
+- **The alpha archive** `openhab-5.3.0-SNAPSHOT-secrets-alpha-2.1.zip`, from the pre-release [Secrets API alpha 2.1](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-2.1). Check it against the `.sha256` file next to it.
 
 ## How the Key Is Kept
 
@@ -29,7 +29,7 @@ The commands use the folder `~/openhab-alpha`. Another folder works too.
 
    ```bash
    OH=~/openhab-alpha
-   mkdir -p "$OH" && unzip -q openhab-5.3.0-SNAPSHOT-secrets-alpha-2.zip -d "$OH"
+   mkdir -p "$OH" && unzip -q openhab-5.3.0-SNAPSHOT-secrets-alpha-2.1.zip -d "$OH"
    ```
 
    The add-ons are already in `$OH/addons`.
