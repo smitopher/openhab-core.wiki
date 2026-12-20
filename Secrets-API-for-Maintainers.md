@@ -82,6 +82,8 @@ Two things do not hold back the beta:
 - **Defects and hardware coverage.** The beta is there to find them. Testers can try hardware that no run covered yet during the beta, such as a Raspberry Pi or a hardware token for B3 and B4.
 - **Merges.** Beta releases come from the fork, like the alpha releases. The reviews of the pull requests continue in parallel.
 
+The feature freeze starts at the first release candidate, RC1, and not at the beta. So a beta release can still add a feature, and the releases from RC1 on fix only defects.
+
 The RFC has the same list: [Beta criteria](https://github.com/openhab/openhab-core/issues/5990#beta-criteria).
 
 ## How the Alpha Was Built
