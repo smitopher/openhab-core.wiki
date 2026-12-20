@@ -5,12 +5,13 @@ The design is in the RFC [openhab/openhab-core#5990](https://github.com/openhab/
 
 The alpha contains unmerged code. Do not use it for a production installation.
 
-Download: [Secrets API alpha 1](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-1), a pre-release with the archive for Linux with a TPM.
+Download: [Secrets API alpha 3](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-3), a pre-release with archives for Linux, Windows and macOS. Alpha 3 adds embedded mode to the OpenBao add-on, in which openHAB runs its own OpenBao server.
 
 | Page                                                       | For                                                                                |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | [Secrets API for Maintainers](Secrets-API-for-Maintainers) | Reviewers: the pull request stack in core and add-ons, and how the alpha was built |
 | [Alpha Setup](Secrets-Alpha-Setup)                         | Testers: prerequisites, OpenBao, and the installation of the alpha                 |
+| [Alpha Setup: Embedded Mode](Secrets-Alpha-Embedded-Mode)  | Testers: the alpha with its own OpenBao server, with no server to run              |
 | [Alpha Runbook](Secrets-Alpha-Runbook)                     | Testers: the tests of the alpha, and what each test proves                         |
 | [Alpha Examples](Secrets-Alpha-Examples)                   | Testers: references and commands to try                                            |
-| [Why OpenBao](Secrets-Why-OpenBao)                         | Everyone: why OpenBao, and why the alpha uses an external server                   |
+| [Why OpenBao](Secrets-Why-OpenBao)                         | Everyone: why OpenBao, and the two modes of the add-on                             |

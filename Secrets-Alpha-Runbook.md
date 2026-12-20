@@ -26,9 +26,9 @@ Alpha 2 ran on 2026-12-19 against an OpenBao 2.7.4 dev server with TLS. On each 
 
 Alpha 2.1 ran on 2026-12-19 on the same mini PC, with the same versions, against a new OpenBao 2.7.4 dev server. It was installed from the published release, next to the production openHAB 5.3.0.RC1, which kept the same process through the whole run.
 
-| Host                                                                                    | Result                                                                                                   |
-| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| A mini PC with an Intel firmware TPM (PTT), Secure Boot off, next to production openHAB | All 13 checks of the test script pass, and "Saving keeps the reference" passes in a separate run.        |
+| Host                                                                                    | Result                                                                                            |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| A mini PC with an Intel firmware TPM (PTT), Secure Boot off, next to production openHAB | All 13 checks of the test script pass, and "Saving keeps the reference" passes in a separate run. |
 
 In this run, a pending Thing started 10 seconds after its secret was added, and the Things started 10 seconds after OpenBao was unsealed. No file in `userdata` held a secret value.
 
@@ -66,6 +66,14 @@ The binding never shows or logs the secret. The tests use the value `correct-hor
 | A credential without the TPM | The `secret_id` is sealed with `--with-key=host`.                                         | "The TPM alone does not protect the credential", the reason `UNAVAILABLE`        | Core refuses a credential that a key file on disk also protects.                                         | B2     |
 
 After each failure test, the runbook restores the working state, and every Thing goes `ONLINE` again.
+
+Alpha 3 ran on 2026-12-20 in embedded mode, with no external OpenBao server. Its test scripts follow this runbook, with console commands instead of the OpenBao command line, and add checks for embedded mode: a killed server, the recovery key, and a key from other hardware. [Alpha Setup: Embedded Mode](Secrets-Alpha-Embedded-Mode) describes the mode.
+
+| Platform                                                                | Backend          | Result                                                               |
+| ----------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------- |
+| The same mini PC, next to production openHAB                            | `systemd-creds`  | 23 of 23 checks pass. The add-on downloaded OpenBao.                 |
+| Windows 11 with a firmware TPM 2.0, as the service `NT SERVICE\openHAB` | `cng`            | 14 of 16 checks pass. The 2 failures were faults of the test script. |
+| macOS 27.3 on an M2 Mac                                                 | `secure-enclave` | 19 of 19 checks pass. The add-on used `bao` from Homebrew.           |
 
 ## What the Runbook Does Not Cover
 

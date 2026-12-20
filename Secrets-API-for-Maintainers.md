@@ -53,14 +53,16 @@ B3 to B6 have this commit through a merge.
 
 ## Add-ons: `smitopher/openhab-addons`
 
-| Branch                  | Change                                                          | Depends on | Status                          |
-| ----------------------- | --------------------------------------------------------------- | ---------- | ------------------------------- |
-| `secrets-openbao-addon` | Add the OpenBao secrets add-on `org.openhab.secrets.openbao`    | B1, B2, C2 | Done, opens after B1, B2 and C2 |
-| `secrets-test-binding`  | Add `org.openhab.binding.secretstest`, a binding for tests only | A5–A8      | Not for a pull request          |
+| Branch                     | Change                                                          | Depends on | Status                          |
+| -------------------------- | --------------------------------------------------------------- | ---------- | ------------------------------- |
+| `secrets-openbao-addon`    | Add the OpenBao secrets add-on `org.openhab.secrets.openbao`    | B1, B2, C2 | Done, opens after B1, B2 and C2 |
+| `secrets-openbao-embedded` | Add embedded mode to the OpenBao add-on (O2)                    | O1         | Done, opens after O1            |
+| `secrets-test-binding`     | Add `org.openhab.binding.secretstest`, a binding for tests only | A5–A8      | Not for a pull request          |
 
-Both branches start from `openhab-addons` `main` at `89f990ef19`.
+The first two branches start from `openhab-addons` `main` at `89f990ef19`. `secrets-openbao-embedded` starts from `secrets-openbao-addon` at `8a912c8653`.
 
 - **OpenBao add-on.** The branch is at `8a912c8653`. It registers a `SecretProvider` and an `EncryptionProvider` with the id `openbao`. `${SECRET:}` reads KV version 2, and `${ENCRYPTED:}` uses Transit with key derivation. It logs in with AppRole, and the platform secure storage seals its `secret_id`. It registers its providers itself, without service properties, because Declarative Services would publish its settings there, including a wrapping token.
+- **Embedded mode.** The branch is at `c008e8b324`. With `mode=embedded`, the add-on runs `bao server` on `127.0.0.1` with Raft storage in `userdata/openbao`. It takes `bao` from `baoPath`, the `PATH`, or a pinned download of OpenBao 2.7.4 that it checks against SHA-256 hashes. One 32-byte key in platform secure storage, `org.openhab.secrets.openbao.embedded`, seals the unseal key, the AppRole credentials, the recovery key and the hash of the program with AES-256-GCM. The console commands `openhab:openbao put`, `remove`, `list`, `encrypt` and `recovery` manage the values. 131 tests pass, and 2 are skipped off their platform.
 - **Test binding.** Its Thing resolves a `secret` setting and goes online only when the SHA-256 of the result matches `expectedSha256`. It never shows the secret. A channel checks a secret in channel configuration, and a switch saves the resolved configuration back so that core must keep the reference.
 
 Static analysis reports one error for the OpenBao add-on: `addon.xml` uses the type `secrets`, which the published schema does not know yet. The error goes away when C2 is merged and openhab.org publishes the new schema.
@@ -162,6 +164,16 @@ Alpha 2.1 has the same Secrets API code as alpha 2, with the current upstream co
 - **Release:** the pre-release [Secrets API alpha 2.1](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-2.1). Its tag `secrets-alpha-2.1` points to `73ea7b5d1`.
 - **Image:** `ghcr.io/smitopher/secrets-alpha:2.1`, built with the same two steps and with `2.1` in the tags and labels. The tag `2` still points to the alpha 2 image.
 
+### Alpha 3
+
+Alpha 3 is the alpha 2.1 archives with a new OpenBao add-on:
+
+- **Core and distribution:** the same as alpha 2.1.
+- **Add-ons:** the OpenBao add-on from `secrets-openbao-embedded` at `c008e8b324`, built offline against the core of alpha 2.1. The test binding is the same as in alpha 2.1.
+- **Archives:** the alpha 2.1 archives with three files replaced: `addons/org.openhab.secrets.openbao-5.3.0-SNAPSHOT.jar`, `addons/README-openbao.md` from the add-on, and `TEST-RELEASE.txt`. `zip -X` updated the `.zip`, and `tar` packed the `.tar.gz` again from the extracted folder. Both archives have the same entries as alpha 2.1.
+- **Release:** the pre-release [Secrets API alpha 3](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-3). Its tag `secrets-alpha-3` points to `73ea7b5d1`, the core of the build.
+- **Image:** none. Embedded mode did not run in a container.
+
 ## What Was Tested
 
 | Check                                                                 | Result                                                                          |
@@ -178,6 +190,9 @@ Alpha 2.1 has the same Secrets API code as alpha 2, with the current upstream co
 | Alpha 2 on macOS 27.3 on an M2 Mac                                    | Enrollment, restart, references and locked folders pass                         |
 | Alpha 2 in Docker with SoftHSM2                                       | Enrollment, references, PIN file modes and a token library without a token pass |
 | Alpha 2.1 on Linux with a physical TPM                                | Every runbook test passes, next to production                                   |
+| Alpha 3 embedded mode on Linux with a physical TPM                    | 23 of 23 checks pass, next to production                                        |
+| Alpha 3 embedded mode on Windows 11 with a firmware TPM 2.0           | 14 of 16 checks pass. The 2 failures were faults of the test script.            |
+| Alpha 3 embedded mode on macOS 27.3 on an M2 Mac                      | 19 of 19 checks pass                                                            |
 
 The first run was in a Hyper-V VM with a virtual TPM.
 The second run was on a mini PC with an Intel firmware TPM (PTT) and Secure Boot off, next to a production openHAB 5.3.0.M6 on the same host.
@@ -195,9 +210,13 @@ The tests found these defects in the Secrets API. Each one is fixed on its branc
 - **B3: a key without `CKA_DERIVE`** sealed values that it could not open, and the problem showed only at the first load. The backend now seals and opens a test value at every start.
 - **B3 and B4: PIN files.** The backend accepted a PIN file that every user could read, and an unreadable PIN file got an unclear message. It now refuses such a file, and its messages name the problem and the Compose, Swarm and Kubernetes cases.
 - **B5 and B6: another account or user.** After a change of the Windows service account, or with another macOS user, the warning only repeated the path of the sealed folder. It now says that another account probably sealed the values.
+- **Embedded mode: a key from other hardware.** The add-on downloaded OpenBao again and sealed the hash of the program with the wrong key, before it refused the sealed state. It now checks the key first.
+- **Embedded mode on Windows: an open folder.** `userdata\openbao` inherited read access for all local users. The key of embedded mode sealed the files, so no value leaked. The add-on now gives only the account that runs openHAB access.
 - **OpenBao add-on: a used wrapping token.** The warning ran two sentences together and did not say what to do. It now names both cases: an expired token, and a token that somebody else used.
 
 These findings are outside the Secrets API:
 
+- **A provider cannot report that it became available.** The OpenBao provider registers while the embedded server starts, so a Thing fails with `UNAVAILABLE` and waits for the next retry of the framework. After a restart on Windows, the server was ready after 53 seconds and the Thing started after 97 seconds. Open question 11 of the RFC asks how to close this gap.
+
 - **Karaf service wrapper on Windows.** `wrapper:install` writes a configuration for the folder layout of a plain Karaf, so the service does not start until the classpath and the openHAB folders are changed. [Alpha Setup: Windows](Secrets-Alpha-Setup-Windows) lists the changes. A stop of the service takes about 50 seconds.
-- **Creating a Thing through REST.** `POST /rest/things` returns HTTP 500 with a `NullPointerException` when the body has channels without `properties` and `defaultTags`. With those fields, it reports duplicate channels. It looks unrelated to the Secrets API, but nobody checked `main` for it yet. The test created the Thing without channels, and then set the channel configuration with `PUT`.
+- **Creating a Thing through REST.** `POST /rest/things` returns HTTP 500 with a `NullPointerException` when the body has channels without `properties` and `defaultTags`. With those fields, it reports duplicate channels. It is unrelated to the Secrets API and also happens on `main`: [openhab/openhab-core#6149](https://github.com/openhab/openhab-core/issues/6149), with the fix [openhab/openhab-core#6150](https://github.com/openhab/openhab-core/pull/6150). The test created the Thing without channels, and then set the channel configuration with `PUT`.

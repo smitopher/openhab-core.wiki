@@ -2,7 +2,7 @@
 
 The Secrets API keeps no secret in core.
 Add-ons of the new `secrets` type store and encrypt the secrets, and [OpenBao](https://openbao.org/) is the first one.
-This page explains the choice, and why the alpha connects to an external OpenBao server.
+This page explains the choice, and the two modes of the OpenBao add-on.
 
 ## What OpenBao Is
 
@@ -39,17 +39,16 @@ OpenBao moved to the [OpenSSF](https://openssf.org/projects/) as a Sandbox proje
 
 **Limits.** OpenBao is at the OpenSSF Sandbox stage, the earliest stage. OpenBao must also unseal itself, and unattended unsealing needs hardware, the same as openHAB.
 
-## Why the Alpha Uses an External Server
+## Two Modes
 
-The RFC defines two modes. In external mode, openHAB connects to an OpenBao server that the user runs. In embedded mode, the add-on would run `bao server` itself. The alpha uses external mode, for these reasons:
+The add-on has two modes:
 
-- **Embedded mode does not exist yet.** It is a proposal for phase 4. It needs a supervisor for the `bao` process, storage under `userdata`, an unseal key sealed with the platform secure storage, and recovery key shares for a new host.
-- **Embedded mode is an open question.** Open question 5 of the RFC asks whether openHAB wants to download, supervise and patch a security-critical binary.
-- **The alpha tests core and the add-on.** Phase 1 and the provider talk to OpenBao through its HTTP API. An external server tests exactly that path, with nothing else in between.
-- **OpenBao unseals itself in external mode.** Its own unseal is the job of the operator, and open question 4 asks whether rule 1 of the RFC covers it. A [dev server](https://openbao.org/docs/concepts/dev-server/) starts unsealed and keeps everything in memory, so the tests run unattended and leave nothing behind.
-- **Some users already run a server.** External mode is also the production mode for a user who runs OpenBao or Vault for other systems.
+- **External mode**, the default. openHAB connects to an OpenBao server that the user runs. It is the mode for a user who already runs OpenBao or Vault for other systems. Alpha 1 to 2.1 tested only this mode, with a [dev server](https://openbao.org/docs/concepts/dev-server/), which starts unsealed and keeps everything in memory. The unseal of an external server is the job of its operator, and open question 4 of the RFC asks whether rule 1 covers it.
+- **Embedded mode**, from alpha 3. The add-on runs `bao server` on `127.0.0.1` itself. It initializes and configures the server on the first start, and unseals it at every start with a key that the platform secure storage seals. So a user needs no OpenBao knowledge. [Alpha Setup: Embedded Mode](Secrets-Alpha-Embedded-Mode) describes it.
 
-A production server needs real storage, TLS certificates from your own CA, and an unseal method. The [server configuration](https://openbao.org/docs/configuration/seal/) describes the seal options.
+Embedded mode answers part of open question 5 of the RFC, which asks whether openHAB wants to download, supervise and patch a security-critical binary. The add-on pins one OpenBao version with SHA-256 hashes, so a patch of OpenBao needs a new add-on release. An admin who wants to patch sooner installs `bao` and enters its path in the setting `baoPath`.
+
+In external mode, a production server needs real storage, TLS certificates from your own CA, and an unseal method. The [server configuration](https://openbao.org/docs/configuration/seal/) describes the seal options.
 
 ## Further Reading
 
