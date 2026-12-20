@@ -5,6 +5,8 @@ The design is in the RFC [openhab/openhab-core#5990](https://github.com/openhab/
 
 The alpha contains unmerged code. Do not use it for a production installation.
 
+The beta follows when all five phases of the RFC are built. [Beta Criteria](Secrets-API-for-Maintainers#beta-criteria) lists them.
+
 Download: [Secrets API alpha 3](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-3), a pre-release with archives for Linux, Windows and macOS. Alpha 3 adds embedded mode to the OpenBao add-on, in which openHAB runs its own OpenBao server.
 
 | Page                                                       | For                                                                                |

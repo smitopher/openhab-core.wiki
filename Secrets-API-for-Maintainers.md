@@ -67,6 +67,23 @@ The first two branches start from `openhab-addons` `main` at `89f990ef19`. `secr
 
 Static analysis reports one error for the OpenBao add-on: `addon.xml` uses the type `secrets`, which the published schema does not know yet. The error goes away when C2 is merged and openhab.org publishes the new schema.
 
+## Beta Criteria
+
+The test releases stay alpha releases until the Secrets API is feature complete, and the first release after that is the beta. Feature complete means that all five phases of the RFC are built, not that they are merged:
+
+- **Phase 1** is code complete.
+- **Phase 2** is built, except the move to a new host in embedded mode.
+- **Phase 3:** `/rest/secrets`, export masking, the console commands, `SecretStore` with a scope for each add-on, and the OAuth migration.
+- **Phase 4:** resolution for module handlers, profiles and services.
+- **Phase 5:** the Web UI and the documentation. In the UI, a user can configure the secrets add-on, store a secret and pick a secret. The console and a file editor are not necessary.
+
+Two things do not hold back the beta:
+
+- **Defects and hardware coverage.** The beta is there to find them. Testers can try hardware that no run covered yet during the beta, such as a Raspberry Pi or a hardware token for B3 and B4.
+- **Merges.** Beta releases come from the fork, like the alpha releases. The reviews of the pull requests continue in parallel.
+
+The RFC has the same list: [Beta criteria](https://github.com/openhab/openhab-core/issues/5990#beta-criteria).
+
 ## How the Alpha Was Built
 
 The alpha is an openhab-distro build with the core of the local branch `secrets-phase2-base` and the two add-ons in `addons/`.
