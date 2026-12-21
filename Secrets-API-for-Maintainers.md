@@ -202,7 +202,7 @@ Alpha 4 is the alpha 3 archives with four files replaced:
 
 - **Core:** the branch `secrets-alpha-4` at `54e94fedd`. It is `secrets-alpha-2.1` with B7 merged in. Only the secrets bundle differs from alpha 3. B7 is at `6b9d22512`.
   - **Detection.** With `backend=auto`, the default, core probes `systemd-creds`, `cng` and `secure-enclave` without side effects, creates the key on first use, and records its choice in `userdata/secrets/detected/backend`. It never changes to another backend after that.
-  - **The `software` backend.** An AES key in `userdata/secrets/software`, with no hardware. Core uses it only with `softwareConfirmation=INSECURE`, logs a warning at every start, and never picks it by itself.
+  - **The `software` backend.** A P-256 key in the file `userdata/secrets/software/key`, with no hardware, and the envelope format of `pkcs11`. Core uses it only with `softwareConfirmation=INSECURE`, logs a warning at every start, and never picks it by itself.
   - **The move to hardware.** When a writable hardware backend is there, core moves the values that the software key sealed, once, and safely after a crash. A read-only backend cannot take them, so core logs which folders to delete and uses the backend.
   - 188 tests pass, and 4 are skipped off their platform.
 - **Add-ons:** the OpenBao add-on from `secrets-openbao-alpha4` at `be9eef5085`. The test binding is the same as in alpha 3.
@@ -240,7 +240,7 @@ The production instance kept running, with the same process, through the install
 The test that did not run, "Saving keeps the reference", needs a Thing that the UI creates. It passed in the VM, and later with alpha 2.1 on the physical TPM.
 B2 ran on a physical TPM, B5 on the TPM of Windows 11, and B6 on the Secure Enclave of an M2 Mac.
 B3 and B4 still need a run with a hardware token before their pull requests open. SoftHSM2 is a software token, so its runs do not count for that.
-Alpha 2.1 passed the test script on the physical TPM of the mini PC. So all four backends ran on alpha 2 or 2.1, `pkcs11` only with SoftHSM2.
+Alpha 2.1 passed the test script on the physical TPM of the mini PC. So all four backends ran on alpha 2 or 2.1, `pkcs11` only with SoftHSM2. The `software` backend of B7 ran only on Linux with alpha 4.
 
 ## Found During the Tests
 
