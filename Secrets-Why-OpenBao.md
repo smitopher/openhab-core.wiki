@@ -43,8 +43,8 @@ OpenBao moved to the [OpenSSF](https://openssf.org/projects/) as a Sandbox proje
 
 The add-on has two modes:
 
-- **External mode**, the default. openHAB connects to an OpenBao server that the user runs. It is the mode for a user who already runs OpenBao or Vault for other systems. Alpha 1 to 2.1 tested only this mode, with a [dev server](https://openbao.org/docs/concepts/dev-server/), which starts unsealed and keeps everything in memory. The unseal of an external server is the job of its operator, and open question 4 of the RFC asks whether rule 1 covers it.
-- **Embedded mode**, from alpha 3. The add-on runs `bao server` on `127.0.0.1` itself. It initializes and configures the server on the first start, and unseals it at every start with a key that the platform secure storage seals. So a user needs no OpenBao knowledge. [Alpha Setup: Embedded Mode](Secrets-Alpha-Embedded-Mode) describes it.
+- **External mode**, the default up to alpha 3. openHAB connects to an OpenBao server that the user runs. It is the mode for a user who already runs OpenBao or Vault for other systems. Alpha 1 to 2.1 tested only this mode, with a [dev server](https://openbao.org/docs/concepts/dev-server/), which starts unsealed and keeps everything in memory. The unseal of an external server is the job of its operator, and open question 4 of the RFC asks whether rule 1 covers it.
+- **Embedded mode**, from alpha 3, and the default from alpha 4. The add-on runs `bao server` on `127.0.0.1` itself. It initializes and configures the server on the first start, and unseals it at every start with a key that the platform secure storage seals. So a user needs no OpenBao knowledge. [Alpha Setup: Embedded Mode](Secrets-Alpha-Embedded-Mode) describes it.
 
 Embedded mode answers part of open question 5 of the RFC, which asks whether openHAB wants to download, supervise and patch a security-critical binary. The add-on pins one OpenBao version with SHA-256 hashes, so a patch of OpenBao needs a new add-on release. An admin who wants to patch sooner installs `bao` and enters its path in the setting `baoPath`.
 

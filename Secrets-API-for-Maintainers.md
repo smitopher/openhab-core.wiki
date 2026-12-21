@@ -19,7 +19,7 @@ graph LR
   A5 --> A6
   A5 --> A7
   A5 --> A8
-  A2 --> B1 --> B2 --> B3 --> B4 --> B5 --> B6
+  A2 --> B1 --> B2 --> B3 --> B4 --> B5 --> B6 --> B7
   C1 --> C2
 ```
 
@@ -40,6 +40,7 @@ graph LR
 | B4 | `secrets-b4-tpm-pin`                | Read the `pkcs11` PIN from a TPM-sealed credential             | B3         | Done, opens after B3        |
 | B5 | `secrets-b5-cng`                    | Add the `cng` backend for Windows                              | B4         | Done, opens after B4        |
 | B6 | `secrets-b6-secure-enclave`         | Add the `secure-enclave` backend for macOS                     | B5         | Done, opens after B5        |
+| B7 | `secrets-b7-software`               | Detect hardware, and add the `software` backend                | B6         | Done, opens after B6        |
 | C2 | `secrets-c2-secrets-addon-type`     | Add the `secrets` add-on type                                  | C1         | Done, opens after C1        |
 
 The numbers are pull requests in `openhab/openhab-core`.
@@ -57,12 +58,14 @@ B3 to B6 have this commit through a merge.
 | -------------------------- | --------------------------------------------------------------- | ---------- | ------------------------------- |
 | `secrets-openbao-addon`    | Add the OpenBao secrets add-on `org.openhab.secrets.openbao`    | B1, B2, C2 | Done, opens after B1, B2 and C2 |
 | `secrets-openbao-embedded` | Add embedded mode to the OpenBao add-on (O2)                    | O1         | Done, opens after O1            |
+| `secrets-openbao-alpha4`   | Add a reset, the web UI and logins for people (O3)              | O2, B7     | Done, opens after O2 and B7     |
 | `secrets-test-binding`     | Add `org.openhab.binding.secretstest`, a binding for tests only | A5–A8      | Not for a pull request          |
 
-The first two branches start from `openhab-addons` `main` at `89f990ef19`. `secrets-openbao-embedded` starts from `secrets-openbao-addon` at `8a912c8653`.
+The first two branches start from `openhab-addons` `main` at `89f990ef19`. `secrets-openbao-embedded` starts from `secrets-openbao-addon` at `8a912c8653`, and `secrets-openbao-alpha4` starts from `secrets-openbao-embedded` at `c008e8b324`.
 
 - **OpenBao add-on.** The branch is at `8a912c8653`. It registers a `SecretProvider` and an `EncryptionProvider` with the id `openbao`. `${SECRET:}` reads KV version 2, and `${ENCRYPTED:}` uses Transit with key derivation. It logs in with AppRole, and the platform secure storage seals its `secret_id`. It registers its providers itself, without service properties, because Declarative Services would publish its settings there, including a wrapping token.
 - **Embedded mode.** The branch is at `c008e8b324`. With `mode=embedded`, the add-on runs `bao server` on `127.0.0.1` with Raft storage in `userdata/openbao`. It takes `bao` from `baoPath`, the `PATH`, or a pinned download of OpenBao 2.7.4 that it checks against SHA-256 hashes. One 32-byte key in platform secure storage, `org.openhab.secrets.openbao.embedded`, seals the unseal key, the AppRole credentials, the recovery key and the hash of the program with AES-256-GCM. The console commands `openhab:openbao put`, `remove`, `list`, `encrypt` and `recovery` manage the values. 131 tests pass, and 2 are skipped off their platform.
+- **Alpha 4 add-on.** The branch is at `be9eef5085`. Embedded mode is the default, and the component starts without saved settings. The setting `webUi` serves the OpenBao web UI on `127.0.0.1`. The server writes an audit log, which the HCL configuration declares, because OpenBao 2.7.4 refuses `sys/audit` over the API. `openhab:openbao user` adds a `userpass` login with the policy `people`: KV on the prefix of openHAB, and Transit encrypt but not decrypt. openHAB's own policy may create users only with `token_policies` `["people"]`. OpenBao compares a list parameter as a whole, so the allowed value is the nested list `[["people"], "people"]`. `openhab:openbao reset` deletes `userdata/openbao` except `bin/`, after the typed word `RESET`. `sys/init` now waits up to 2 minutes, because the Raft leader election can take 10 seconds. 140 tests pass, and 2 are skipped off their platform.
 - **Test binding.** Its Thing resolves a `secret` setting and goes online only when the SHA-256 of the result matches `expectedSha256`. It never shows the secret. A channel checks a secret in channel configuration, and a switch saves the resolved configuration back so that core must keep the reference.
 
 Static analysis reports one error for the OpenBao add-on: `addon.xml` uses the type `secrets`, which the published schema does not know yet. The error goes away when C2 is merged and openhab.org publishes the new schema.
@@ -193,6 +196,20 @@ Alpha 3 is the alpha 2.1 archives with a new OpenBao add-on:
 - **Release:** the pre-release [Secrets API alpha 3](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-3). Its tag `secrets-alpha-3` points to `73ea7b5d1`, the core of the build.
 - **Image:** none. Embedded mode did not run in a container.
 
+### Alpha 4
+
+Alpha 4 is the alpha 3 archives with four files replaced:
+
+- **Core:** the branch `secrets-alpha-4` at `54e94fedd`. It is `secrets-alpha-2.1` with B7 merged in. Only the secrets bundle differs from alpha 3. B7 is at `6b9d22512`.
+  - **Detection.** With `backend=auto`, the default, core probes `systemd-creds`, `cng` and `secure-enclave` without side effects, creates the key on first use, and records its choice in `userdata/secrets/detected/backend`. It never changes to another backend after that.
+  - **The `software` backend.** An AES key in `userdata/secrets/software`, with no hardware. Core uses it only with `softwareConfirmation=INSECURE`, logs a warning at every start, and never picks it by itself.
+  - **The move to hardware.** When a writable hardware backend is there, core moves the values that the software key sealed, once, and safely after a crash. A read-only backend cannot take them, so core logs which folders to delete and uses the backend.
+  - 188 tests pass, and 4 are skipped off their platform.
+- **Add-ons:** the OpenBao add-on from `secrets-openbao-alpha4` at `be9eef5085`. The test binding is the same as in alpha 3.
+- **Archives:** the alpha 3 archives with the core secrets bundle, `addons/org.openhab.secrets.openbao-5.3.0-SNAPSHOT.jar`, `addons/README-openbao.md` and `TEST-RELEASE.txt` replaced. Both archives have the same entries as alpha 3.
+- **Release:** the pre-release [Secrets API alpha 4](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-4). Its tag `secrets-alpha-4` points to `54e94fedd`.
+- **Image:** none.
+
 ## What Was Tested
 
 | Check                                                                 | Result                                                                          |
@@ -212,6 +229,10 @@ Alpha 3 is the alpha 2.1 archives with a new OpenBao add-on:
 | Alpha 3 embedded mode on Linux with a physical TPM                    | 23 of 23 checks pass, next to production                                        |
 | Alpha 3 embedded mode on Windows 11 with a firmware TPM 2.0           | 14 of 16 checks pass. The 2 failures were faults of the test script.            |
 | Alpha 3 embedded mode on macOS 27.3 on an M2 Mac                      | 19 of 19 checks pass                                                            |
+| Unit tests of `secrets` on B7, and of the alpha 4 OpenBao add-on      | 188 and 140 tests pass. B7 skips 4 and the add-on skips 2 off their platform.   |
+| Alpha 4 upgrade on Linux with a physical TPM                          | 23 of 23 checks pass after 2 fixes of the test script                           |
+| Alpha 4 upgrade on Windows 11 with a firmware TPM 2.0                 | 18 of 18 checks pass after 1 fix of the test script                             |
+| Alpha 4 fresh installation on macOS 27.3 on an M2 Mac                 | Detection, the first start, a login and a reset work, in a manual test          |
 
 The first run was in a Hyper-V VM with a virtual TPM.
 The second run was on a mini PC with an Intel firmware TPM (PTT) and Secure Boot off, next to a production openHAB 5.3.0.M6 on the same host.
@@ -231,11 +252,15 @@ The tests found these defects in the Secrets API. Each one is fixed on its branc
 - **B5 and B6: another account or user.** After a change of the Windows service account, or with another macOS user, the warning only repeated the path of the sealed folder. It now says that another account probably sealed the values.
 - **Embedded mode: a key from other hardware.** The add-on downloaded OpenBao again and sealed the hash of the program with the wrong key, before it refused the sealed state. It now checks the key first.
 - **Embedded mode on Windows: an open folder.** `userdata\openbao` inherited read access for all local users. The key of embedded mode sealed the files, so no value leaked. The add-on now gives only the account that runs openHAB access.
+- **Alpha 4: no start without settings.** The component of the OpenBao add-on required saved settings, so a fresh installation did nothing, although embedded mode is the default. It now starts without them.
+- **Alpha 4: a software key left behind.** With `backend=auto` and a recorded backend, core ignored the software key without a word. With `backend=systemd-creds` set, the same files stopped the backend. Both paths now log which folders to delete and use the backend.
+- **Alpha 3: a lost unseal key.** `sys/init` can take 10 seconds, and the add-on gave up after 10 seconds. A lost answer would lose the unseal key. The add-on now waits up to 2 minutes. No test run lost a key.
 - **OpenBao add-on: a used wrapping token.** The warning ran two sentences together and did not say what to do. It now names both cases: an expired token, and a token that somebody else used.
 
 These findings are outside the Secrets API:
 
 - **A provider cannot report that it became available.** The OpenBao provider registers while the embedded server starts, so a Thing fails with `UNAVAILABLE` and waits for the next retry of the framework. After a restart on Windows, the server was ready after 53 seconds and the Thing started after 97 seconds. Open question 11 of the RFC asks how to close this gap.
 
+- **Karaf service wrapper on Windows: `userdata\tmp`.** Under the service wrapper, Karaf does not create `userdata\tmp` again, and it needs the folder for its lock file. Without the folder, the service runs but openHAB does not start, and `openhab.log` shows nothing. `wrapper.log` has the error.
 - **Karaf service wrapper on Windows.** `wrapper:install` writes a configuration for the folder layout of a plain Karaf, so the service does not start until the classpath and the openHAB folders are changed. [Alpha Setup: Windows](Secrets-Alpha-Setup-Windows) lists the changes. A stop of the service takes about 50 seconds.
 - **Creating a Thing through REST.** `POST /rest/things` returns HTTP 500 with a `NullPointerException` when the body has channels without `properties` and `defaultTags`. With those fields, it reports duplicate channels. It is unrelated to the Secrets API and also happens on `main`: [openhab/openhab-core#6149](https://github.com/openhab/openhab-core/issues/6149), with the fix [openhab/openhab-core#6150](https://github.com/openhab/openhab-core/pull/6150). The test created the Thing without channels, and then set the channel configuration with `PUT`.

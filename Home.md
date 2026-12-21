@@ -7,7 +7,7 @@ The alpha contains unmerged code. Do not use it for a production installation.
 
 The beta follows when all five phases of the RFC are built. [Beta Criteria](Secrets-API-for-Maintainers#beta-criteria) lists them.
 
-Download: [Secrets API alpha 3](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-3), a pre-release with archives for Linux, Windows and macOS. Alpha 3 adds embedded mode to the OpenBao add-on, in which openHAB runs its own OpenBao server.
+Download: [Secrets API alpha 4](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-4), a pre-release with archives for Linux, Windows and macOS. In alpha 4, openHAB finds the TPM or the Secure Enclave by itself, and the OpenBao add-on runs its own server by default, so a host with that hardware needs no settings. Alpha 4 also adds logins for people, the OpenBao web UI, a reset, and a `software` backend for hosts without hardware, which is NOT SECURE.
 
 | Page                                                       | For                                                                                |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------------------- |

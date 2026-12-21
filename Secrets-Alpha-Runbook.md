@@ -75,6 +75,8 @@ Alpha 3 ran on 2026-12-20 in embedded mode, with no external OpenBao server. Its
 | Windows 11 with a firmware TPM 2.0, as the service `NT SERVICE\openHAB` | `cng`            | 14 of 16 checks pass. The 2 failures were faults of the test script. |
 | macOS 27.3 on an M2 Mac                                                 | `secure-enclave` | 19 of 19 checks pass. The add-on used `bao` from Homebrew.           |
 
+Alpha 4 ran on 2026-12-20 as an upgrade of the alpha 3 installations, on the same mini PC and the same Windows 11 host. Its test scripts add checks for automatic detection, a reset, logins, the web UI and, on Linux, the `software` backend. Linux passed 23 of 23 checks and Windows 18 of 18, each after fixes of the test script. [Alpha Setup: Embedded Mode](Secrets-Alpha-Embedded-Mode) describes the new parts.
+
 ## What the Runbook Does Not Cover
 
 - **`pkcs11`** with a YubiKey or another hardware token (B3), and the TPM-sealed PIN (B4). Alpha 2 ran `pkcs11` only with SoftHSM2.
