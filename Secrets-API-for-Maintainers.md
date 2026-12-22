@@ -19,7 +19,7 @@ graph LR
   A5 --> A6
   A5 --> A7
   A5 --> A8
-  A2 --> B1 --> B2 --> B3 --> B4 --> B5 --> B6 --> B7
+  A2 --> B1 --> B2 --> B3 --> B4 --> B5 --> B6 --> B7 --> B8
   C1 --> C2
 ```
 
@@ -41,6 +41,7 @@ graph LR
 | B5 | `secrets-b5-cng`                    | Add the `cng` backend for Windows                              | B4         | Done, opens after B4        |
 | B6 | `secrets-b6-secure-enclave`         | Add the `secure-enclave` backend for macOS                     | B5         | Done, opens after B5        |
 | B7 | `secrets-b7-software`               | Detect hardware, and add the `software` backend                | B6         | Done, opens after B6        |
+| B8 | `secrets-b8-rest`                   | Add REST endpoints for the status and for encryption           | B7         | Done, opens after B7        |
 | C2 | `secrets-c2-secrets-addon-type`     | Add the `secrets` add-on type                                  | C1         | Done, opens after C1        |
 
 The numbers are pull requests in `openhab/openhab-core`.
@@ -59,16 +60,18 @@ B3 to B6 have this commit through a merge.
 | `secrets-openbao-addon`    | Add the OpenBao secrets add-on `org.openhab.secrets.openbao`    | B1, B2, C2 | Done, opens after B1, B2 and C2 |
 | `secrets-openbao-embedded` | Add embedded mode to the OpenBao add-on (O2)                    | O1         | Done, opens after O1            |
 | `secrets-openbao-alpha4`   | Add a reset, the web UI and logins for people (O3)              | O2, B7     | Done, opens after O2 and B7     |
+| `secrets-local`            | Add local encryption `org.openhab.secrets.local` (L1)           | B2, C2     | Done, opens after B2 and C2     |
 | `secrets-test-binding`     | Add `org.openhab.binding.secretstest`, a binding for tests only | A5–A8      | Not for a pull request          |
 
-The first two branches start from `openhab-addons` `main` at `89f990ef19`. `secrets-openbao-embedded` starts from `secrets-openbao-addon` at `8a912c8653`, and `secrets-openbao-alpha4` starts from `secrets-openbao-embedded` at `c008e8b324`.
+`secrets-openbao-addon`, `secrets-local` and `secrets-test-binding` start from `openhab-addons` `main` at `89f990ef19`. `secrets-openbao-embedded` starts from `secrets-openbao-addon` at `8a912c8653`, and `secrets-openbao-alpha4` starts from `secrets-openbao-embedded` at `c008e8b324`.
 
 - **OpenBao add-on.** The branch is at `8a912c8653`. It registers a `SecretProvider` and an `EncryptionProvider` with the id `openbao`. `${SECRET:}` reads KV version 2, and `${ENCRYPTED:}` uses Transit with key derivation. It logs in with AppRole, and the platform secure storage seals its `secret_id`. It registers its providers itself, without service properties, because Declarative Services would publish its settings there, including a wrapping token.
 - **Embedded mode.** The branch is at `c008e8b324`. With `mode=embedded`, the add-on runs `bao server` on `127.0.0.1` with Raft storage in `userdata/openbao`. It takes `bao` from `baoPath`, the `PATH`, or a pinned download of OpenBao 2.7.4 that it checks against SHA-256 hashes. One 32-byte key in platform secure storage, `org.openhab.secrets.openbao.embedded`, seals the unseal key, the AppRole credentials, the recovery key and the hash of the program with AES-256-GCM. The console commands `openhab:openbao put`, `remove`, `list`, `encrypt` and `recovery` manage the values. 131 tests pass, and 2 are skipped off their platform.
 - **Alpha 4 add-on.** The branch is at `be9eef5085`. Embedded mode is the default, and the component starts without saved settings. The setting `webUi` serves the OpenBao web UI on `127.0.0.1`. The server writes an audit log, which the HCL configuration declares, because OpenBao 2.7.4 refuses `sys/audit` over the API. `openhab:openbao user` adds a `userpass` login with the policy `people`: KV on the prefix of openHAB, and Transit encrypt but not decrypt. openHAB's own policy may create users only with `token_policies` `["people"]`. OpenBao compares a list parameter as a whole, so the allowed value is the nested list `[["people"], "people"]`. `openhab:openbao reset` deletes `userdata/openbao` except `bin/`, after the typed word `RESET`. `sys/init` now waits up to 2 minutes, because the Raft leader election can take 10 seconds. 140 tests pass, and 2 are skipped off their platform.
+- **Local encryption.** The branch is at `e931b2ae07`. It registers an `EncryptionProvider` with the id `local`, and no `SecretProvider`. A random 256-bit key encrypts each value with AES-256-GCM, bound to the UID and the parameter and padded to a multiple of 32 bytes. The platform secure storage seals the key as `org.openhab.secrets.local`. A value names its key, `v1:<key id>:<data>`, so the add-on can say which key is missing. The console commands `openhab:local status`, `encrypt`, `recovery`, `restore` and `reset` manage it. The recovery key is the key in Base32 with a checksum. 55 tests pass.
 - **Test binding.** Its Thing resolves a `secret` setting and goes online only when the SHA-256 of the result matches `expectedSha256`. It never shows the secret. A channel checks a secret in channel configuration, and a switch saves the resolved configuration back so that core must keep the reference.
 
-Static analysis reports one error for the OpenBao add-on: `addon.xml` uses the type `secrets`, which the published schema does not know yet. The error goes away when C2 is merged and openhab.org publishes the new schema.
+Static analysis reports one error for each secrets add-on: `addon.xml` uses the type `secrets`, which the published schema does not know yet. The error goes away when C2 is merged and openhab.org publishes the new schema.
 
 ## Beta Criteria
 
@@ -76,7 +79,7 @@ The test releases stay alpha releases until the Secrets API is feature complete,
 
 - **Phase 1** is code complete.
 - **Phase 2** is built, except the move to a new host in embedded mode.
-- **Phase 3:** `/rest/secrets`, export masking, the console commands, `SecretStore` with a scope for each add-on, and the OAuth migration.
+- **Phase 3:** the first two endpoints of `/rest/secrets` are built. The rest of `/rest/secrets`, export masking, the console commands, `SecretStore` with a scope for each add-on, and the OAuth migration.
 - **Phase 4:** resolution for module handlers, profiles and services.
 - **Phase 5:** the Web UI and the documentation. In the UI, a user can configure the secrets add-on, store a secret and pick a secret. The console and a file editor are not necessary.
 
@@ -210,6 +213,19 @@ Alpha 4 is the alpha 3 archives with four files replaced:
 - **Release:** the pre-release [Secrets API alpha 4](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-4). Its tag `secrets-alpha-4` points to `54e94fedd`.
 - **Image:** none.
 
+### Alpha 5
+
+Alpha 5 is the alpha 4 archives with local encryption, the REST endpoints, and OpenBao as an option:
+
+- **Core:** the branch `secrets-alpha-5` at `337ceb8b0`. It is `secrets-alpha-4` with B8 merged in. B8 is at `dbe2802e2`.
+  - **New bundle** `org.openhab.core.io.rest.secrets`, for administrators only. `GET /rest/secrets/status` returns the provider ids, the default provider and the platform backend. `POST /rest/secrets/{provider}/encrypt` takes `uid`, `parameter` and `value`, and returns `reference`.
+  - Section 6 of the RFC also lists capabilities, management URLs and the sealed state. The SPI has no source for them, so `status` does not return them.
+  - 188 tests of `secrets` pass and 4 are skipped off their platform. 14 tests of the REST bundle pass.
+- **Add-ons:** local encryption from `secrets-local` at `e931b2ae07` in `addons/`. The OpenBao add-on of alpha 4 moved to `addons-optional/`. The test binding is the same as in alpha 4.
+- **Archives:** the alpha 4 archives with a new secrets bundle, the REST bundle, its entries in the two distro feature files and in `userdata/etc/profile.cfg`, the add-ons as above, and `TEST-RELEASE.txt`.
+- **Release:** the pre-release [Secrets API alpha 5](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5). Its tag `secrets-alpha-5` points to `337ceb8b0`.
+- **Image:** none.
+
 ## What Was Tested
 
 | Check                                                                 | Result                                                                          |
@@ -233,6 +249,10 @@ Alpha 4 is the alpha 3 archives with four files replaced:
 | Alpha 4 upgrade on Linux with a physical TPM                          | 23 of 23 checks pass after 2 fixes of the test script                           |
 | Alpha 4 upgrade on Windows 11 with a firmware TPM 2.0                 | 18 of 18 checks pass after 1 fix of the test script                             |
 | Alpha 4 fresh installation on macOS 27.3 on an M2 Mac                 | Detection, the first start, a login and a reset work, in a manual test          |
+| Unit tests of B8 and of local encryption                              | 14 and 55 tests pass                                                            |
+| Alpha 5 upgrade on Linux with a physical TPM                          | 17 of 17 checks pass, also with the `software` backend                          |
+| Alpha 5 upgrade on Windows 11 with a firmware TPM 2.0                 | 12 of 12 checks pass                                                            |
+| Alpha 5 fresh installation on macOS 27.3 on an M2 Mac                 | Values from the console and REST work, also after a restart                     |
 
 The first run was in a Hyper-V VM with a virtual TPM.
 The second run was on a mini PC with an Intel firmware TPM (PTT) and Secure Boot off, next to a production openHAB 5.3.0.M6 on the same host.
@@ -240,7 +260,7 @@ The production instance kept running, with the same process, through the install
 The test that did not run, "Saving keeps the reference", needs a Thing that the UI creates. It passed in the VM, and later with alpha 2.1 on the physical TPM.
 B2 ran on a physical TPM, B5 on the TPM of Windows 11, and B6 on the Secure Enclave of an M2 Mac.
 B3 and B4 still need a run with a hardware token before their pull requests open. SoftHSM2 is a software token, so its runs do not count for that.
-Alpha 2.1 passed the test script on the physical TPM of the mini PC. So all four backends ran on alpha 2 or 2.1, `pkcs11` only with SoftHSM2. The `software` backend of B7 ran only on Linux with alpha 4.
+Alpha 2.1 passed the test script on the physical TPM of the mini PC. So all four backends ran on alpha 2 or 2.1, `pkcs11` only with SoftHSM2. The `software` backend of B7 ran on Linux with alpha 4 and 5, and on macOS with alpha 5.
 
 ## Found During the Tests
 

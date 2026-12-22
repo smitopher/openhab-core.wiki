@@ -39,6 +39,10 @@ OpenBao moved to the [OpenSSF](https://openssf.org/projects/) as a Sandbox proje
 
 **Limits.** OpenBao is at the OpenSSF Sandbox stage, the earliest stage. OpenBao must also unseal itself, and unattended unsealing needs hardware, the same as openHAB.
 
+## Without OpenBao
+
+From alpha 5, a user who only wants to encrypt the passwords in the configuration does not need OpenBao. [Local encryption](Secrets-Alpha-Local-Encryption) does that with a key that the platform secure storage seals. It has no store, so it does not resolve `${SECRET:}`, and it has no logins for people and no audit log. In alpha 5, the OpenBao add-on is in `addons-optional/`.
+
 ## Two Modes
 
 The add-on has two modes:

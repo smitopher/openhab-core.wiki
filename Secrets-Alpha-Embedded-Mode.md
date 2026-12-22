@@ -4,6 +4,8 @@ This page tests embedded mode of the OpenBao add-on, which alpha 3 added and alp
 In embedded mode, openHAB runs its own OpenBao server on the same host, so you need no OpenBao server and no enrollment.
 openHAB starts the server, configures it and unseals it by itself, with a key that the hardware seals.
 
+**If you only want to encrypt the passwords in your configuration, you do not need OpenBao.** [Alpha Setup: Local Encryption](Secrets-Alpha-Local-Encryption) is quicker.
+
 The alpha contains unmerged code. Do not use it for a production installation, and use test values only.
 
 ## What You Need
@@ -25,10 +27,11 @@ The alpha contains unmerged code. Do not use it for a production installation, a
 
 ## Install the Alpha
 
-1. Download alpha 4 from the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-4), and check its SHA-256 hash.
+1. Download alpha 5 from the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5), and check its SHA-256 hash.
 1. Follow the setup page of your platform from the table above, with these changes:
    - Skip the parts about the OpenBao server, the AppRole and the enrollment.
    - Skip the settings in `conf/services/runtime.cfg`. The backend `auto` and embedded mode are the defaults. Only `pkcs11` needs its settings.
+1. Copy `org.openhab.secrets.openbao-5.3.0-SNAPSHOT.jar` from `addons-optional/` into `addons/`. From alpha 5, the add-on is optional, so it does not start by itself.
 1. **Only with `systemd-creds`:** root seals the key of embedded mode once, before the first start, because openHAB cannot write to this backend:
 
    ```shell
@@ -57,7 +60,7 @@ openhab:openbao recovery
 
 The command shows the key once and deletes openHAB's copy.
 For a test, you can skip this step, or show the key and throw it away.
-A restore on other hardware with the recovery key is not available in alpha 4.
+A restore on other hardware with the recovery key is not available in alpha 5. The recovery key of local encryption works on a new host.
 
 ## Store and Use a Secret
 
@@ -151,6 +154,11 @@ With `systemd-creds`, the key that root sealed stays.
 
 The secrets and the server of alpha 3 stay.
 To add a user, reset the server first.
+
+## Upgrade From Alpha 4
+
+The [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5) lists the files to replace.
+Keep the OpenBao JAR file in `addons/`. The secrets and the server of alpha 4 stay.
 
 ## No Hardware
 

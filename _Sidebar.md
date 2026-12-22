@@ -2,6 +2,7 @@
 
 - [Home](Home)
 - [For Maintainers](Secrets-API-for-Maintainers)
+- [Alpha Setup: Local Encryption](Secrets-Alpha-Local-Encryption)
 - [Alpha Setup: Linux with a TPM](Secrets-Alpha-Setup)
 - [Alpha Setup: Windows](Secrets-Alpha-Setup-Windows)
 - [Alpha Setup: macOS](Secrets-Alpha-Setup-macOS)
@@ -10,5 +11,5 @@
 - [Alpha Runbook](Secrets-Alpha-Runbook)
 - [Alpha Examples](Secrets-Alpha-Examples)
 - [Why OpenBao](Secrets-Why-OpenBao)
-- [Download alpha 4](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-4)
+- [Download alpha 5](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5)
 - [RFC #5990](https://github.com/openhab/openhab-core/issues/5990)
