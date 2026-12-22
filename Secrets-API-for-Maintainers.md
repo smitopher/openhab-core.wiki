@@ -267,22 +267,11 @@ Alpha 7 is the alpha 6 archives with seven files replaced:
 
 ### Alpha 8 (Planned)
 
-Alpha 8 adds the login to an external OpenBao server with a client certificate. The code does not exist yet. Section 4 of the RFC has the design.
+Alpha 8 changes the wizard in Settings → Secrets. The code does not exist yet. Section 7 of the RFC has the design.
 
-- **Core:** B11, on B10. An SPI for the client identity of a provider, and REST actions to create the certificate, install a signed one and test the login.
-- **OpenBao add-on:** O5. A P-256 key that the platform secure storage seals, and the login with the `cert` auth method. New settings choose the login method, and AppRole stays the default.
-- **Main UI:** U3. The choice "My own OpenBao server" in the wizard of Settings → Secrets.
-
-A test of OpenBao 2.7.4 with a dev server on 2026-12-22 decided these points:
-
-| Test                                                         | Result                                                       |
-| ------------------------------------------------------------ | ------------------------------------------------------------ |
-| Login with a registered self-signed certificate              | Works                                                        |
-| Login with an expired certificate, self-signed or from a CA  | OpenBao refuses it                                           |
-| Two self-signed certificates in one role                     | Only the first one works, so each certificate needs a role   |
-| A certificate that is only for server authentication         | OpenBao refuses to register it                               |
-| Renewal of the token without the client certificate          | OpenBao refuses it                                           |
-| Renewal of the token after the certificate expired           | OpenBao refuses it, but the token works until its own end    |
+- **Main UI:** U3. The wizard covers only OpenBao and first asks where it runs: on the openHAB host, or on your own server. The settings page of the OpenBao add-on opens the same wizard.
+- **Local encryption:** L4 and U4. It is not a choice in the OpenBao wizard. The add-on gets a settings page and a separate wizard in Settings → Secrets, which shows only when the add-on is installed. The key storage does not change.
+- **No certificate login.** An earlier plan had a login with a client certificate. It is dropped, because the operator manages an external server completely outside openHAB.
 
 ## What Was Tested
 
