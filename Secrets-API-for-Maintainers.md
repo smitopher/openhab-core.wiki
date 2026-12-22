@@ -19,7 +19,7 @@ graph LR
   A5 --> A6
   A5 --> A7
   A5 --> A8
-  A2 --> B1 --> B2 --> B3 --> B4 --> B5 --> B6 --> B7 --> B8
+  A2 --> B1 --> B2 --> B3 --> B4 --> B5 --> B6 --> B7 --> B8 --> B9
   C1 --> C2
 ```
 
@@ -42,6 +42,7 @@ graph LR
 | B6 | `secrets-b6-secure-enclave`         | Add the `secure-enclave` backend for macOS                     | B5         | Done, opens after B5        |
 | B7 | `secrets-b7-software`               | Detect hardware, and add the `software` backend                | B6         | Done, opens after B6        |
 | B8 | `secrets-b8-rest`                   | Add REST endpoints for the status and for encryption           | B7         | Done, opens after B7        |
+| B9 | `secrets-b9-key-management`         | Add REST actions for the key, and setup commands               | B8         | Done, opens after B8        |
 | C2 | `secrets-c2-secrets-addon-type`     | Add the `secrets` add-on type                                  | C1         | Done, opens after C1        |
 
 The numbers are pull requests in `openhab/openhab-core`.
@@ -59,8 +60,9 @@ B3 to B6 have this commit through a merge.
 | -------------------------- | --------------------------------------------------------------- | ---------- | ------------------------------- |
 | `secrets-openbao-addon`    | Add the OpenBao secrets add-on `org.openhab.secrets.openbao`    | B1, B2, C2 | Done, opens after B1, B2 and C2 |
 | `secrets-openbao-embedded` | Add embedded mode to the OpenBao add-on (O2)                    | O1         | Done, opens after O1            |
-| `secrets-openbao-alpha4`   | Add a reset, the web UI and logins for people (O3)              | O2, B7     | Done, opens after O2 and B7     |
+| `secrets-openbao-alpha4`   | Add a reset, the web UI, logins for people and TLS (O3)         | O2, B7     | Done, opens after O2 and B7     |
 | `secrets-local`            | Add local encryption `org.openhab.secrets.local` (L1)           | B2, C2     | Done, opens after B2 and C2     |
+| `secrets-local-alpha6`     | Add the key actions and setup commands to local encryption (L2) | L1, B9     | Done, opens after L1 and B9     |
 | `secrets-test-binding`     | Add `org.openhab.binding.secretstest`, a binding for tests only | A5–A8      | Not for a pull request          |
 
 `secrets-openbao-addon`, `secrets-local` and `secrets-test-binding` start from `openhab-addons` `main` at `89f990ef19`. `secrets-openbao-embedded` starts from `secrets-openbao-addon` at `8a912c8653`, and `secrets-openbao-alpha4` starts from `secrets-openbao-embedded` at `c008e8b324`.
@@ -69,6 +71,8 @@ B3 to B6 have this commit through a merge.
 - **Embedded mode.** The branch is at `c008e8b324`. With `mode=embedded`, the add-on runs `bao server` on `127.0.0.1` with Raft storage in `userdata/openbao`. It takes `bao` from `baoPath`, the `PATH`, or a pinned download of OpenBao 2.7.4 that it checks against SHA-256 hashes. One 32-byte key in platform secure storage, `org.openhab.secrets.openbao.embedded`, seals the unseal key, the AppRole credentials, the recovery key and the hash of the program with AES-256-GCM. The console commands `openhab:openbao put`, `remove`, `list`, `encrypt` and `recovery` manage the values. 131 tests pass, and 2 are skipped off their platform.
 - **Alpha 4 add-on.** The branch is at `be9eef5085`. Embedded mode is the default, and the component starts without saved settings. The setting `webUi` serves the OpenBao web UI on `127.0.0.1`. The server writes an audit log, which the HCL configuration declares, because OpenBao 2.7.4 refuses `sys/audit` over the API. `openhab:openbao user` adds a `userpass` login with the policy `people`: KV on the prefix of openHAB, and Transit encrypt but not decrypt. openHAB's own policy may create users only with `token_policies` `["people"]`. OpenBao compares a list parameter as a whole, so the allowed value is the nested list `[["people"], "people"]`. `openhab:openbao reset` deletes `userdata/openbao` except `bin/`, after the typed word `RESET`. `sys/init` now waits up to 2 minutes, because the Raft leader election can take 10 seconds. 140 tests pass, and 2 are skipped off their platform.
 - **Local encryption.** The branch is at `e931b2ae07`. It registers an `EncryptionProvider` with the id `local`, and no `SecretProvider`. A random 256-bit key encrypts each value with AES-256-GCM, bound to the UID and the parameter and padded to a multiple of 32 bytes. The platform secure storage seals the key as `org.openhab.secrets.local`. A value names its key, `v1:<key id>:<data>`, so the add-on can say which key is missing. The console commands `openhab:local status`, `encrypt`, `recovery`, `restore` and `reset` manage it. The recovery key is the key in Base32 with a checksum. 55 tests pass.
+- **Alpha 6 OpenBao add-on.** The branch is at `51a6b64ccd`. The embedded server uses TLS 1.3 with a certificate that the add-on makes at each start, and openHAB trusts only that one. The add-on checks both ports before the start, and registers its provider again when the server is ready, so that core resolves waiting references at once. 153 tests run, and 2 of them are skipped off their platform.
+- **Alpha 6 local encryption.** The branch `secrets-local-alpha6` is at `041287991e`. The add-on offers its key actions to the Main UI, names the setup commands for `systemd-creds`, and describes the use of a YubiKey. 66 tests pass.
 - **Test binding.** Its Thing resolves a `secret` setting and goes online only when the SHA-256 of the result matches `expectedSha256`. It never shows the secret. A channel checks a secret in channel configuration, and a switch saves the resolved configuration back so that core must keep the reference.
 
 Static analysis reports one error for each secrets add-on: `addon.xml` uses the type `secrets`, which the published schema does not know yet. The error goes away when C2 is merged and openhab.org publishes the new schema.
@@ -233,6 +237,19 @@ Alpha 5.1 is the alpha 5 archives with the OpenBao add-on and its README back in
 - **Release:** the pre-release [Secrets API alpha 5.1](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5.1). Its tag `secrets-alpha-5.1` points to `337ceb8b0`, the core of the build.
 - **Image:** none.
 
+### Alpha 6
+
+Alpha 6 is the alpha 5.1 archives with ten files replaced:
+
+- **Core:** the branch `secrets-alpha-6` at `c9244426b8`. It is `secrets-alpha-5` with B9 merged in, and with changes in `config.core` and `thing`. Four bundles differ from alpha 5.1: `config.core`, `thing`, `secrets` and `io.rest.secrets`.
+  - **B9** adds `POST /rest/secrets/{provider}/key/recovery`, `restore` and `reset`, for administrators only. Each request needs the password of the administrator again, and a connection over HTTPS or from the host itself.
+  - `GET /rest/secrets/status` now also returns the state of each key, the setup commands, and whether the connection is private.
+- **Main UI:** the branch [`secrets-ui`](https://github.com/smitopher/openhab-webui/tree/secrets-ui) of `smitopher/openhab-webui` at `3b8dc0729d`. It adds the password field, the page Settings → Secrets and a section in the add-on store. It depends on B9.
+- **Add-ons:** local encryption from `secrets-local-alpha6` at `041287991e`, and OpenBao from `secrets-openbao-alpha4` at `51a6b64ccd`. The test binding is the same as in alpha 5.1.
+- **Archives:** the four core bundles, the Main UI bundle, both add-ons, both READMEs and `TEST-RELEASE.txt` replaced. Both archives have the same entries as alpha 5.1.
+- **Release:** the pre-release [Secrets API alpha 6](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-6). Its tag `secrets-alpha-6` points to `c9244426b8`.
+- **Image:** none.
+
 ## What Was Tested
 
 | Check                                                                 | Result                                                                          |
@@ -261,13 +278,19 @@ Alpha 5.1 is the alpha 5 archives with the OpenBao add-on and its README back in
 | Alpha 5 upgrade on Windows 11 with a firmware TPM 2.0                 | 12 of 12 checks pass                                                            |
 | Alpha 5 fresh installation on macOS 27.3 on an M2 Mac                 | Values from the console and REST work, also after a restart                     |
 | Alpha 5.1 fresh installations on macOS 27.3 on an M2 Mac              | Both add-ons work together, with `secure-enclave` and with `software`           |
+| Alpha 6 unit tests of `config.core`, `thing`, `secrets` and REST      | 247, 492, 189 and 34 tests pass. `secrets` skips 4 off their platform.          |
+| Alpha 6 unit tests of the Main UI                                     | 437 tests pass                                                                  |
+| Alpha 6 upgrade on Linux with a physical TPM                          | Existing values work, and the setup commands from the page make a key           |
+| Alpha 6 upgrade on Windows 11 with a firmware TPM 2.0                 | Existing values work, also after a forced end of openHAB                        |
+| Alpha 6 fresh installation on macOS 27.3 on an M2 Mac                 | Values of both add-ons work, and openHAB refuses a copied value                 |
+| Alpha 6 with a YubiKey 5C NFC on Ubuntu in WSL                        | Both add-ons work. An unplugged token and a wrong PIN get a clear message.      |
 
 The first run was in a Hyper-V VM with a virtual TPM.
 The second run was on a mini PC with an Intel firmware TPM (PTT) and Secure Boot off, next to a production openHAB 5.3.0.M6 on the same host.
 The production instance kept running, with the same process, through the installation, the tests and four restarts of the alpha.
 The test that did not run, "Saving keeps the reference", needs a Thing that the UI creates. It passed in the VM, and later with alpha 2.1 on the physical TPM.
 B2 ran on a physical TPM, B5 on the TPM of Windows 11, and B6 on the Secure Enclave of an M2 Mac.
-B3 and B4 still need a run with a hardware token before their pull requests open. SoftHSM2 is a software token, so its runs do not count for that.
+B3 ran with a YubiKey 5C NFC on alpha 6. B4, the TPM-sealed PIN, still needs a run with a hardware token before its pull request opens. SoftHSM2 is a software token, so its runs do not count for that.
 Alpha 2.1 passed the test script on the physical TPM of the mini PC. So all four backends ran on alpha 2 or 2.1, `pkcs11` only with SoftHSM2. The `software` backend of B7 ran on Linux with alpha 4 and 5, and on macOS with alpha 5.
 
 ## Found During the Tests
@@ -285,9 +308,12 @@ The tests found these defects in the Secrets API. Each one is fixed on its branc
 - **Alpha 3: a lost unseal key.** `sys/init` can take 10 seconds, and the add-on gave up after 10 seconds. A lost answer would lose the unseal key. The add-on now waits up to 2 minutes. No test run lost a key.
 - **OpenBao add-on: a used wrapping token.** The warning ran two sentences together and did not say what to do. It now names both cases: an expired token, and a token that somebody else used.
 
-These findings are outside the Secrets API:
+- **Alpha 3 to 5.1: Things started late.** The OpenBao provider registers while the embedded server starts, so a Thing waited for the next retry of core, up to 5 minutes. The add-on now registers its provider again when the server is ready. On Windows, the Things then started within 0.1 seconds. With an external server, the wait for the next retry stays, so open question 11 of the RFC is still open for that case.
+- **Alpha 5.1: a used port.** If another program used port 8210, for example the OpenBao of a second openHAB, the add-on talked to that server and advised a reset. It now checks the ports first and names the used port.
+- **Alpha 6 on Windows: a port that is not free yet.** After a forced end of openHAB, the add-on stopped its old server, but Windows released the port a moment later. The add-on now waits for the port.
+- **Alpha 6: the name of the service.** The setup commands always named `openhab`, so on a host with two openHAB services they named the wrong one. They now take the name of the running service.
 
-- **A provider cannot report that it became available.** The OpenBao provider registers while the embedded server starts, so a Thing fails with `UNAVAILABLE` and waits for the next retry of the framework. After a restart on Windows, the server was ready after 53 seconds and the Thing started after 97 seconds. Open question 11 of the RFC asks how to close this gap.
+These findings are outside the Secrets API:
 
 - **Karaf service wrapper on Windows: `userdata\tmp`.** Under the service wrapper, Karaf does not create `userdata\tmp` again, and it needs the folder for its lock file. Without the folder, the service runs but openHAB does not start, and `openhab.log` shows nothing. `wrapper.log` has the error.
 - **Karaf service wrapper on Windows.** `wrapper:install` writes a configuration for the folder layout of a plain Karaf, so the service does not start until the classpath and the openHAB folders are changed. [Alpha Setup: Windows](Secrets-Alpha-Setup-Windows) lists the changes. A stop of the service takes about 50 seconds.

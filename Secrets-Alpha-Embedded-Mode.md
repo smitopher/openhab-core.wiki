@@ -27,11 +27,11 @@ The alpha contains unmerged code. Do not use it for a production installation, a
 
 ## Install the Alpha
 
-1. Download alpha 5.1 from the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5.1), and check its SHA-256 hash.
+1. Download alpha 6 from the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-6), and check its SHA-256 hash.
 1. Follow the setup page of your platform from the table above, with these changes:
    - Skip the parts about the OpenBao server, the AppRole and the enrollment.
    - Skip the settings in `conf/services/runtime.cfg`. The backend `auto` and embedded mode are the defaults. Only `pkcs11` needs its settings.
-   - Leave the OpenBao add-on in `addons/`. Only in alpha 5, you must copy it there from `addons-optional/`.
+   - Leave the OpenBao add-on in `addons/`.
 1. **Only with `systemd-creds`:** root seals the key of embedded mode once, before the first start, because openHAB cannot write to this backend:
 
    ```shell
@@ -60,7 +60,7 @@ openhab:openbao recovery
 
 The command shows the key once and deletes openHAB's copy.
 For a test, you can skip this step, or show the key and throw it away.
-A restore on other hardware with the recovery key is not available in alpha 5. The recovery key of local encryption works on a new host.
+A restore on other hardware with the recovery key is not available in alpha 6. The recovery key of local encryption works on a new host.
 
 ## Store and Use a Secret
 
@@ -106,7 +106,9 @@ To use the OpenBao web UI, add this line to `conf/services/runtime.cfg`:
 org.openhab.secrets.openbao:webUi=true
 ```
 
-The web UI is then at `http://127.0.0.1:8210/ui`, on the loopback address only.
+The web UI is then at `https://127.0.0.1:8210/ui`, on the loopback address only.
+The browser warns about the certificate, because the add-on makes a new one at each start.
+Before you log in, compare the SHA-256 fingerprint in the browser with the one in the log of openHAB.
 From another computer, use an SSH tunnel, for example `ssh -L 8210:127.0.0.1:8210 <host>`.
 Choose the method "Username", and find the secrets under `secret/openhab/`.
 
@@ -122,7 +124,9 @@ The log is not rotated, and OpenBao refuses every request when the disk is full.
 ## What to Expect
 
 - **The folder is closed.** Only the account that runs openHAB can open `userdata/openbao`. The key of embedded mode seals its files, so a copy is useless on other hardware.
-- **Things with secrets can start about a minute late.** The add-on registers its providers while the server starts, so the first resolution fails and the Thing waits for the next retry of the framework. Open question 11 of the RFC asks how to close this gap.
+- **openHAB talks to its server with TLS.** The add-on makes a certificate at each start and trusts only that one. OpenBao reads the private key from the file `userdata/openbao/server.key`, which the add-on deletes when the server answers.
+- **Things with secrets start when the server is ready.** Until then, they wait with the reason `UNAVAILABLE`. In alpha 3 to 5.1, they could wait a minute longer.
+- **A used port is named in the log.** If another program uses port 8210 or 8211, the add-on tries again every 30 seconds. You can also choose another `port` in its settings.
 - **A stopped server starts again.** If the `bao` process ends, the add-on starts it again after 30 seconds and unseals it.
 - **A key from other hardware is refused.** After a cleared TPM, or with a `userdata` from another host, the add-on refuses to start the server and says so in the log. It changes nothing in `userdata/openbao`.
 
@@ -155,16 +159,20 @@ With `systemd-creds`, the key that root sealed stays.
 The secrets and the server of alpha 3 stay.
 To add a user, reset the server first.
 
-## Upgrade From Alpha 4
+## Upgrade From Alpha 4 or Later
 
-The [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5) lists the files to replace.
-Keep the OpenBao JAR file in `addons/`. The secrets and the server of alpha 4 stay.
+- **From alpha 5 or 5.1,** the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-6) lists the files to replace. In alpha 5, delete the old folder `addons-optional/` too.
+- **From alpha 4,** also replace the files that the [notes of alpha 5](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5) list. Take all of them from the alpha 6 archive.
+
+Keep the OpenBao JAR file in `addons/`. The secrets and the server stay.
 
 ## No Hardware
 
 A host without a TPM or a Secure Enclave can use the backend `software`.
 **It is NOT SECURE.** No hardware protects its key, so anyone with a copy of `userdata`, a backup included, can read every secret.
-Use it only to try the alpha. Core uses it only with these two lines in `conf/services/runtime.cfg`:
+Use it only to try the alpha.
+In the Main UI, open Settings → Secrets, select `Use a software key`, and type `INSECURE`.
+Without the Main UI, add these two lines to `conf/services/runtime.cfg`:
 
 ```ini
 org.openhab.secrets.platform:backend=software
@@ -174,6 +182,7 @@ org.openhab.secrets.platform:softwareConfirmation=INSECURE
 Core logs a warning at every start, and it never picks this backend by itself.
 When the host gets hardware later, set `backend=auto`.
 Core then moves the values to the hardware once and deletes the software key.
+An older backup still contains the software key and the old values, so change the passwords after the move.
 `systemd-creds` is read-only for openHAB, so core cannot move the values to it.
 It logs which folders to delete and uses `systemd-creds`.
 

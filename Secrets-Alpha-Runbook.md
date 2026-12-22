@@ -79,7 +79,7 @@ Alpha 4 ran on 2026-12-20 as an upgrade of the alpha 3 installations, on the sam
 
 ## What the Runbook Does Not Cover
 
-- **`pkcs11`** with a YubiKey or another hardware token (B3), and the TPM-sealed PIN (B4). Alpha 2 ran `pkcs11` only with SoftHSM2.
+- **The TPM-sealed PIN of `pkcs11`** (B4). A separate test of alpha 6 ran `pkcs11` with a YubiKey 5C NFC (B3), outside this runbook.
 - **A TPM-bound credential across a kernel or firmware update,** and a discrete TPM chip
 - **A production OpenBao server,** with real storage, unsealing and TLS certificates
 - **Real bindings.** The tests use only the test binding.

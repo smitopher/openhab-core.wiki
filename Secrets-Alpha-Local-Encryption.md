@@ -1,8 +1,9 @@
 > **AI-drafted:** Claude wrote this page from my decisions and test results, and I reviewed it.
 
 This page is the quickest way to try the Secrets API alpha.
-Local encryption, new in alpha 5, encrypts the passwords in the configuration of Things and channels, so that you can share the configuration or keep it in Git.
+Local encryption encrypts the passwords in the configuration of Things and channels, so that you can share the configuration or keep it in Git.
 It needs no server and no account.
+From alpha 6, you encrypt passwords and manage the key in the Main UI. The console has the same actions.
 
 The alpha contains unmerged code. Do not use it for a production installation, and use test values only.
 
@@ -11,18 +12,17 @@ The alpha contains unmerged code. Do not use it for a production installation, a
 - **Java 21**, 64-bit.
 - **A place for the key.** openHAB finds the hardware in the first three rows by itself:
 
-  | Host                             | Backend          | Before the first value                           |
-  | -------------------------------- | ---------------- | ------------------------------------------------ |
-  | macOS on Apple Silicon           | `secure-enclave` | Nothing                                          |
-  | Windows 11 with a TPM 2.0        | `cng`            | Nothing                                          |
-  | Linux with a TPM 2.0 and systemd | `systemd-creds`  | [Root creates the key](#linux-with-a-tpm)        |
-  | A host without such hardware     | `software`       | [Accept that it is NOT SECURE](#no-hardware)     |
-
-  A USB token with `pkcs11` should also work, but it is not tested with local encryption.
+  | Host                             | Backend          | Before the first password                             |
+  | -------------------------------- | ---------------- | ----------------------------------------------------- |
+  | macOS on Apple Silicon           | `secure-enclave` | Nothing                                               |
+  | Windows 11 with a TPM 2.0        | `cng`            | Nothing                                               |
+  | Linux with a TPM 2.0 and systemd | `systemd-creds`  | [Run the commands from the page](#prepare-the-key)    |
+  | A YubiKey 5 on Linux             | `pkcs11`         | [Prepare the YubiKey](#yubikey)                       |
+  | A host without such hardware     | `software`       | [Accept that it is NOT SECURE](#no-hardware)          |
 
 ## Install the Alpha
 
-Download alpha 5.1 from the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5.1), and check its SHA-256 hash.
+Download alpha 6 from the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-6), and check its SHA-256 hash.
 The alpha runs next to an existing openHAB, with its own folder and its own ports.
 
 ### macOS, or Linux Without a TPM
@@ -31,14 +31,14 @@ The alpha runs next to an existing openHAB, with its own folder and its own port
 
    ```bash
    OH=~/openhab-alpha
-   mkdir -p "$OH" && unzip -q openhab-5.3.0-SNAPSHOT-secrets-alpha-5.1.zip -d "$OH"
+   mkdir -p "$OH" && unzip -q openhab-5.3.0-SNAPSHOT-secrets-alpha-6.zip -d "$OH"
    ```
 
    On Linux:
 
    ```bash
    OH=~/openhab-alpha
-   mkdir -p "$OH" && tar -xzf openhab-5.3.0-SNAPSHOT-secrets-alpha-5.1.tar.gz -C "$OH"
+   mkdir -p "$OH" && tar -xzf openhab-5.3.0-SNAPSHOT-secrets-alpha-6.tar.gz -C "$OH"
    ```
 
 1. The archive also has the OpenBao add-on, which starts its own server and can download about 180 MB. This page does not need it. To use only local encryption, delete it before the first start:
@@ -54,7 +54,6 @@ The alpha runs next to an existing openHAB, with its own folder and its own port
    printf '\norg.openhab.lsp:port=5008\n' >> "$OH/conf/services/runtime.cfg"
    ```
 
-1. On a host without hardware, add the two lines from [No Hardware](#no-hardware).
 1. Start openHAB:
 
    ```bash
@@ -63,40 +62,69 @@ The alpha runs next to an existing openHAB, with its own folder and its own port
 
    The first start takes a few minutes. The console opens in the same terminal.
 
+1. Open `http://localhost:8081`, and create the administrator account.
+
 ### Windows
 
-Follow [Alpha Setup: Windows](Secrets-Alpha-Setup-Windows#install-the-alpha) with the alpha 5.1 archive.
+Follow [Alpha Setup: Windows](Secrets-Alpha-Setup-Windows#install-the-alpha) with the alpha 6 archive.
 To use only local encryption, delete the OpenBao JAR file from `addons\` before the first start.
 Skip the OpenBao server, the three `org.openhab.secrets.openbao` settings and the enrollment.
 
 ### Linux With a TPM
 
-Follow [Alpha Setup: Linux with a TPM](Secrets-Alpha-Setup#install-the-alpha) with the alpha 5.1 archive, and skip the OpenBao parts.
+Follow [Alpha Setup: Linux with a TPM](Secrets-Alpha-Setup#install-the-alpha) with the alpha 6 archive, and with these changes:
+
+- Skip the parts about the OpenBao server, the AppRole and the `secret_id`.
+- In `conf/services/runtime.cfg`, set only `org.openhab.lsp:port=5008`.
+- Leave the `LoadCredentialEncrypted` line out of the service file. Without its credential, the service does not start.
+
 Without its own key, the OpenBao add-on starts no server, so you can leave it in `addons/` or delete it.
-The backend `systemd-creds` is read-only for openHAB, so root creates the key once, before the first start:
 
-```shell
-sudo mkdir -p /etc/credstore.openhab
-head -c 32 /dev/urandom | sudo systemd-creds encrypt --with-key=tpm2 \
-    --name=org.openhab.secrets.local - /etc/credstore.openhab/org.openhab.secrets.local
-```
+## Prepare the Key
 
-In the service file, use this line in place of the `LoadCredentialEncrypted` line for OpenBao:
+Open Settings → Secrets in the Main UI.
+The page shows what protects the key, for example `The TPM of this host`, and the state of the key:
 
-```ini
-LoadCredentialEncrypted=org.openhab.secrets.local:/etc/credstore.openhab/org.openhab.secrets.local
-```
+| The page shows                                        | Next step                                                          |
+| ----------------------------------------------------- | ------------------------------------------------------------------ |
+| `No key yet`                                          | [Encrypt a password](#encrypt-a-password). openHAB makes the key.  |
+| `No key`, and commands to copy                        | Run the commands, as the next paragraph describes.                 |
+| `Not set up`                                          | See [YubiKey](#yubikey) or [No Hardware](#no-hardware).            |
+| `openHAB cannot open the key`                         | Read the reason on the page. The log has more details.             |
 
-## Encrypt a Value
+On Linux with a TPM, openHAB cannot write the key itself, so root creates it.
+Select `Copy the commands`, and run them in a terminal on the host.
+They contain the name of your openHAB service, they keep an existing key, and they restart openHAB.
+Then load the page again. It shows `Ready` and the id of the key.
 
-1. Open the [console](https://www.openhab.org/docs/administration/console.html). On Windows and with a Linux service, connect to port 8102.
-1. Check the backend:
+## Encrypt a Password
+
+1. Open Settings → Things, and add a Thing of the `Secrets Test Binding` with the type `Secret Check`.
+1. Enter `correct-horse` as the `Secret`.
+1. Enter its SHA-256 as `Expected SHA-256`:
 
    ```text
-   openhab:local status
+   9dca666eb54730714630d1519264a7bf1eeaad00b8f2edc90d3ecbfad928d163
    ```
 
-1. Encrypt a test value for a Thing of the test binding. The Thing does not have to exist yet:
+1. Leave `Encrypt when I save` on, and save the Thing.
+
+The Thing goes `ONLINE` when openHAB decrypts the value correctly.
+Open the Thing again: the field shows `Encrypted`, and `Replace` lets you enter a new password.
+The `Code` tab shows the `${ENCRYPTED:local/…}` value.
+
+If openHAB cannot encrypt the password, it does not save the Thing, and the field shows `Save without encryption`.
+Enable that only if you accept a password in plaintext.
+
+An encrypted value works only for its own Thing and parameter.
+If you duplicate the Thing, the Main UI asks for the password again.
+
+## Encrypt a Value for a File
+
+For a Thing in a `.things` file, encrypt the value in the [console](https://www.openhab.org/docs/administration/console.html).
+On Windows and with a Linux service, connect to port 8102.
+
+1. Encrypt a test value. The Thing does not have to exist yet:
 
    ```text
    openhab:local encrypt secretstest:check:local secret
@@ -104,41 +132,45 @@ LoadCredentialEncrypted=org.openhab.secrets.local:/etc/credstore.openhab/org.ope
 
    Type `correct-horse` two times. The console shows only `*`, and then the encrypted value.
 
-1. Put the complete `${ENCRYPTED:local/…}` value into `conf/things/local.things`. The hash is the SHA-256 of `correct-horse`:
+1. Put the complete `${ENCRYPTED:local/…}` value into `conf/things/local.things`:
 
    ```java
    Thing secretstest:check:local "Local" [ secret="${ENCRYPTED:local/…}", expectedSha256="9dca666eb54730714630d1519264a7bf1eeaad00b8f2edc90d3ecbfad928d163" ]
    ```
 
-The Thing goes `ONLINE` when openHAB decrypts the value correctly.
-
-To see that a value works only for its own Thing, copy the line and change the UID to `secretstest:check:copy`.
+To see that openHAB refuses a copied value, copy the line and change the UID to `secretstest:check:copy`.
 The copy stays `UNINITIALIZED` with the reason `DECRYPTION_FAILED`.
 
 ## Keep the Recovery Key
 
-The key exists only on this host. To use the encrypted values on a new host, you need the recovery key:
+The key exists only on this host. To use the encrypted passwords on a new host, you need the recovery key.
 
-```text
-openhab:local recovery
-```
+The Main UI shows and accepts it only over HTTPS, or in a browser on the openHAB host.
+From another computer, select `Open with HTTPS` on the Secrets page.
+Your browser warns about the certificate, because openHAB creates it itself.
 
-The command shows it only once. Write it down and keep it offline, because anyone with the recovery key and your configuration can read every encrypted value.
+1. On the Secrets page, select `Show the recovery key once`, and enter your openHAB password.
+1. Write the recovery key down and keep it offline. openHAB does not show it again, and anyone with this key and your configuration can read every encrypted password.
 
-On a new host, run `openhab:local restore` and type the recovery key. Things with encrypted values then start.
+On a new host, select `Restore a recovery key` before you encrypt a password there. Things with encrypted passwords then start.
+If the host already has a key, type `REPLACE` to confirm. Passwords of the replaced key then do not work anymore.
+
+In the console, the commands are `openhab:local recovery` and `openhab:local restore`.
 With `systemd-creds`, root seals the recovery key instead. `addons/README-local.md` in the archive has the command.
 
 ## Make a New Key
 
-If you lose the recovery key, make a new key and type `RESET` when the command asks:
+If you lose the recovery key, select `Make a new key` on the Secrets page and type `RESET`, or run `openhab:local reset`.
+Every encrypted password then becomes useless, so enter each password again at once.
+A running Thing stays online with its old password, but it fails at its next start.
 
-```text
-openhab:local reset
-```
+With `systemd-creds`, root creates the new key. `addons/README-local.md` has the command.
 
-Every existing `${ENCRYPTED:local/…}` value then becomes useless, so encrypt each value again at once.
-A running Thing stays online with its old value, but it fails at its next start.
-With `systemd-creds`, root runs the `systemd-creds` command again and restarts openHAB instead.
+## Move From a Software Key to Hardware
+
+If you used the `software` backend before, the Secrets page shows `An older backup can still open this key` after the move to hardware.
+Make a new key, and give your devices new passwords, because the backup also opens the old ones.
+Alpha 6 notices only a move that happens with alpha 6. If you moved before, do the same.
 
 ## Encrypt Through REST
 
@@ -157,12 +189,22 @@ The answer has the encrypted value in the field `reference`.
 Use plain `http` only on the same host, because the request contains the value.
 No endpoint returns or decrypts a secret.
 
+## YubiKey
+
+A YubiKey 5 can keep the key on Linux.
+The section "Use a YubiKey on Linux" in `addons/README-local.md` has the complete steps, from the packages to the settings.
+One test ran with a YubiKey 5C NFC on Ubuntu in WSL, so other results help.
+
+If the YubiKey is not plugged in when openHAB starts, plug it in and restart openHAB.
+
 ## No Hardware
 
 A host without a TPM or a Secure Enclave, such as a Raspberry Pi, can use the backend `software`.
 **It is NOT SECURE.** The key is a file in `userdata/secrets`, so anyone with a copy of `userdata`, a backup included, can read every secret.
 It protects only a configuration that you share without `userdata`.
-openHAB uses it only with these two lines in `conf/services/runtime.cfg`:
+
+On the Secrets page, select `Use a software key` and type `INSECURE`.
+Without the Main UI, add these two lines to `conf/services/runtime.cfg` instead:
 
 ```ini
 org.openhab.secrets.platform:backend=software
@@ -175,19 +217,24 @@ org.openhab.secrets.platform:softwareConfirmation=INSECURE
 
 - openHAB decrypts values only in the configuration of Things and channels, not in add-on settings, rules, persistence or transformations.
 - The add-on does not resolve `${SECRET:…}`. That needs a store such as OpenBao: see [Alpha Setup: Embedded Mode](Secrets-Alpha-Embedded-Mode). Both add-ons work together.
-- The Main UI has no page to encrypt a value yet.
+- The Main UI does not encrypt a password that you type in the `Code` tab.
+- A password that you saved before stays as it is until you enable `Encrypt when I save` for it. Older backups still contain it.
+- If no secrets add-on runs, the Main UI saves the password of a new Thing unencrypted, as openHAB always did.
 - Never put `userdata/secrets` into a Git repository.
 
-## Upgrade From Alpha 4
+## Upgrade From an Older Alpha
 
-The [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5) lists the files to replace.
+- **From alpha 5 or 5.1,** the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-6) lists the files to replace.
+- **From alpha 4,** also replace the files that the [notes of alpha 5](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5) list. Take all of them from the alpha 6 archive.
+
 If you use OpenBao, keep its JAR file in `addons/`.
 
 ## Remove the Alpha
 
 Stop openHAB with `shutdown -f` in the console, and delete its folder.
 On Windows and Linux with a TPM, follow the "Remove the Alpha" part of the platform page.
-With `systemd-creds`, also delete `/etc/credstore.openhab/org.openhab.secrets.local`.
+With `systemd-creds`, also delete the file `/etc/systemd/system/<service>.service.d/secrets-local.conf`.
+If no other openHAB on the host uses local encryption, delete `/etc/credstore.openhab/org.openhab.secrets.local` too. All openHAB services on a host share that key.
 
 ## Report a Result
 

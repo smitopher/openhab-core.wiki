@@ -6,14 +6,16 @@ Use it where no other backend fits: in a container, on a Raspberry Pi without a 
 
 The alpha contains unmerged code. Do not use it for a production installation, and use test values only.
 
-**Test status.** The alpha 2 tests ran `pkcs11` only with SoftHSM2, a software token, on Linux and in Docker. No test with a hardware token ran yet. A report from a YubiKey or another token helps.
+**Test status.** Alpha 6 ran with a YubiKey 5C NFC on Ubuntu in WSL, with local encryption and with embedded OpenBao. The alpha 2 tests ran with SoftHSM2, a software token, on Linux and in Docker. A report from another token, or from a Raspberry Pi, helps.
+
+**For a YubiKey on Linux, use the steps in `addons/README-local.md` of the alpha 6 archive.** They create the key with `ykman`, and they include the polkit rule that a service needs to reach the YubiKey. The rest of this page is for other tokens and for containers.
 
 ## Prerequisites
 
 - **A token with an EC P-256 key** that has the `CKA_DERIVE` attribute, which allows ECDH. See [Create the Key](#create-the-key).
 - **The PKCS#11 library of the token**, for example `libykcs11.so` for a YubiKey, or `opensc-pkcs11.so` from OpenSC.
 - **The PIN of the token in a file** that only the openHAB user can read. On a Linux host with a TPM and systemd, seal the PIN with `systemd-creds` instead, as [The PIN on a Host With a TPM](#the-pin-on-a-host-with-a-tpm) describes.
-- **An OpenBao server with TLS**, as [Alpha Setup](Secrets-Alpha-Setup#prepare-openbao) describes.
+- **Only for OpenBao in external mode:** an OpenBao server with TLS, as [Alpha Setup](Secrets-Alpha-Setup#prepare-openbao) describes.
 
 ## Create the Key
 
