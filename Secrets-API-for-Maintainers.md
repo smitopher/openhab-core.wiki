@@ -19,7 +19,7 @@ graph LR
   A5 --> A6
   A5 --> A7
   A5 --> A8
-  A2 --> B1 --> B2 --> B3 --> B4 --> B5 --> B6 --> B7 --> B8 --> B9
+  A2 --> B1 --> B2 --> B3 --> B4 --> B5 --> B6 --> B7 --> B8 --> B9 --> B10
   C1 --> C2
 ```
 
@@ -43,6 +43,7 @@ graph LR
 | B7 | `secrets-b7-software`               | Detect hardware, and add the `software` backend                | B6         | Done, opens after B6        |
 | B8 | `secrets-b8-rest`                   | Add REST endpoints for the status and for encryption           | B7         | Done, opens after B7        |
 | B9 | `secrets-b9-key-management`         | Add REST actions for the key, and setup commands               | B8         | Done, opens after B8        |
+| B10 | `secrets-b10-setup`                | Add what a setup wizard needs                                  | B9         | Done, opens after B9        |
 | C2 | `secrets-c2-secrets-addon-type`     | Add the `secrets` add-on type                                  | C1         | Done, opens after C1        |
 
 The numbers are pull requests in `openhab/openhab-core`.
@@ -73,6 +74,7 @@ B3 to B6 have this commit through a merge.
 - **Local encryption.** The branch is at `e931b2ae07`. It registers an `EncryptionProvider` with the id `local`, and no `SecretProvider`. A random 256-bit key encrypts each value with AES-256-GCM, bound to the UID and the parameter and padded to a multiple of 32 bytes. The platform secure storage seals the key as `org.openhab.secrets.local`. A value names its key, `v1:<key id>:<data>`, so the add-on can say which key is missing. The console commands `openhab:local status`, `encrypt`, `recovery`, `restore` and `reset` manage it. The recovery key is the key in Base32 with a checksum. 55 tests pass.
 - **Alpha 6 OpenBao add-on.** The branch is at `51a6b64ccd`. The embedded server uses TLS 1.3 with a certificate that the add-on makes at each start, and openHAB trusts only that one. The add-on checks both ports before the start, and registers its provider again when the server is ready, so that core resolves waiting references at once. 153 tests run, and 2 of them are skipped off their platform.
 - **Alpha 6 local encryption.** The branch `secrets-local-alpha6` is at `041287991e`. The add-on offers its key actions to the Main UI, names the setup commands for `systemd-creds`, and describes the use of a YubiKey. 66 tests pass.
+- **Alpha 7 add-ons.** Both depend on B10. The OpenBao branch is at `07e08c2cde`: the add-on reports the state of its server, and offers its recovery key and the setup commands to the Main UI. 162 tests pass or are skipped off their platform. The local encryption branch is at `9bf036118e`: the wizard can create the key before the first password. 67 tests pass.
 - **Test binding.** Its Thing resolves a `secret` setting and goes online only when the SHA-256 of the result matches `expectedSha256`. It never shows the secret. A channel checks a secret in channel configuration, and a switch saves the resolved configuration back so that core must keep the reference.
 
 Static analysis reports one error for each secrets add-on: `addon.xml` uses the type `secrets`, which the published schema does not know yet. The error goes away when C2 is merged and openhab.org publishes the new schema.
@@ -250,6 +252,19 @@ Alpha 6 is the alpha 5.1 archives with ten files replaced:
 - **Release:** the pre-release [Secrets API alpha 6](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-6). Its tag `secrets-alpha-6` points to `c9244426b8`.
 - **Image:** none.
 
+### Alpha 7
+
+Alpha 7 is the alpha 6 archives with seven files replaced:
+
+- **Core:** the branch `secrets-alpha-7` at `902fb56ad`. It is `secrets-alpha-6` with B10 merged in. Two bundles differ from alpha 6: `secrets` and `io.rest.secrets`.
+  - **B10** adds `POST /rest/secrets/{provider}/key/create`, the state of a key whose provider still starts, and the setting `defaultEncryptionProvider`.
+  - `systemd-creds` is now available before the first credential exists, if the host has a TPM 2.0 and openHAB runs as a service. This commit moves to B2 when the pull requests open.
+- **Main UI:** the branch [`secrets-ui`](https://github.com/smitopher/openhab-webui/tree/secrets-ui) at `720f5b1c`. It adds the step in the first-use wizard, the wizard in Settings → Secrets, and the popup with the recovery key.
+- **Add-ons:** local encryption from `secrets-local-alpha6` at `9bf036118e`, and OpenBao from `secrets-openbao-alpha4` at `07e08c2cde`. The test binding is the same as in alpha 6.
+- **Archives:** the two core bundles, the Main UI bundle, both add-ons, `README-openbao.md` and `TEST-RELEASE.txt` replaced.
+- **Release:** the pre-release [Secrets API alpha 7](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-7). Its tag `secrets-alpha-7` points to `902fb56ad`.
+- **Image:** none.
+
 ## What Was Tested
 
 | Check                                                                 | Result                                                                          |
@@ -284,6 +299,11 @@ Alpha 6 is the alpha 5.1 archives with ten files replaced:
 | Alpha 6 upgrade on Windows 11 with a firmware TPM 2.0                 | Existing values work, also after a forced end of openHAB                        |
 | Alpha 6 fresh installation on macOS 27.3 on an M2 Mac                 | Values of both add-ons work, and openHAB refuses a copied value                 |
 | Alpha 6 with a YubiKey 5C NFC on Ubuntu in WSL                        | Both add-ons work. An unplugged token and a wrong PIN get a clear message.      |
+| Alpha 7 unit tests of `secrets`, REST and the Main UI                 | 210, 38 and 465 tests pass. `secrets` skips 4 off their platform.               |
+| Alpha 7 fresh installation on Linux with a physical TPM               | The wizard and its commands work, and 13 of 13 checks pass                      |
+| Alpha 7 fresh installation on Windows 11 with a firmware TPM 2.0      | The wizard works, and 16 of 17 checks pass. The script waited too short.        |
+| Alpha 7 fresh installation on Ubuntu in WSL with a YubiKey 5C NFC     | The wizard works, and 17 of 17 checks pass                                      |
+| Alpha 7 fresh installation and upgrade on macOS 27.3 on an M2 Mac     | Both wizards work, and values from alpha 6 work after the upgrade               |
 
 The first run was in a Hyper-V VM with a virtual TPM.
 The second run was on a mini PC with an Intel firmware TPM (PTT) and Secure Boot off, next to a production openHAB 5.3.0.M6 on the same host.
@@ -312,6 +332,8 @@ The tests found these defects in the Secrets API. Each one is fixed on its branc
 - **Alpha 5.1: a used port.** If another program used port 8210, for example the OpenBao of a second openHAB, the add-on talked to that server and advised a reset. It now checks the ports first and names the used port.
 - **Alpha 6 on Windows: a port that is not free yet.** After a forced end of openHAB, the add-on stopped its old server, but Windows released the port a moment later. The add-on now waits for the port.
 - **Alpha 6: the name of the service.** The setup commands always named `openhab`, so on a host with two openHAB services they named the wrong one. They now take the name of the running service.
+- **Alpha 4 to 6: a new Linux host with a TPM.** systemd sets `CREDENTIALS_DIRECTORY` only for a service with a credential, so core reported a host without a TPM until the first credential existed. Core now detects the TPM itself.
+- **Alpha 7: add-ons that start late.** openHAB can load the add-ons of the `addons` folder 45 seconds after its start. The wizard asked the add-on store for them and showed "Not Found". It now waits up to 3 minutes.
 
 These findings are outside the Secrets API:
 

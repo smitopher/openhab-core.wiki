@@ -11,5 +11,5 @@
 - [Alpha Runbook](Secrets-Alpha-Runbook)
 - [Alpha Examples](Secrets-Alpha-Examples)
 - [Why OpenBao](Secrets-Why-OpenBao)
-- [Download alpha 6](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-6)
+- [Download alpha 7](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-7)
 - [RFC #5990](https://github.com/openhab/openhab-core/issues/5990)

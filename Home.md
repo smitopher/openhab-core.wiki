@@ -7,7 +7,7 @@ The alpha contains unmerged code. Do not use it for a production installation.
 
 The beta follows when all five phases of the RFC are built. [Beta Criteria](Secrets-API-for-Maintainers#beta-criteria) lists them.
 
-Download: [Secrets API alpha 6](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-6), a pre-release with archives for Linux, Windows and macOS. In alpha 6, the Main UI encrypts the passwords of Things and channels, and a new page manages the key. Local encryption needs no server and is the quickest way to try the alpha, so start with [Alpha Setup: Local Encryption](Secrets-Alpha-Local-Encryption). The OpenBao add-on is also installed, and you can delete it if you only want local encryption.
+Download: [Secrets API alpha 7](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-7), a pre-release with archives for Linux, Windows and macOS. In alpha 7, the first-use wizard offers the built-in OpenBao server, so start with [Alpha Setup: Embedded Mode](Secrets-Alpha-Embedded-Mode). If you only want to encrypt passwords, [Local Encryption](Secrets-Alpha-Local-Encryption) needs no server. The Main UI encrypts the passwords of Things and channels with both.
 
 **Wanted: a tester with a Raspberry Pi.** We have no result from a Raspberry Pi or another arm64 Linux host yet.
 

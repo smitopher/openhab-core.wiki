@@ -22,7 +22,7 @@ The alpha contains unmerged code. Do not use it for a production installation, a
 
 ## Install the Alpha
 
-Download alpha 6 from the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-6), and check its SHA-256 hash.
+Download alpha 7 from the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-7), and check its SHA-256 hash.
 The alpha runs next to an existing openHAB, with its own folder and its own ports.
 
 ### macOS, or Linux Without a TPM
@@ -31,14 +31,14 @@ The alpha runs next to an existing openHAB, with its own folder and its own port
 
    ```bash
    OH=~/openhab-alpha
-   mkdir -p "$OH" && unzip -q openhab-5.3.0-SNAPSHOT-secrets-alpha-6.zip -d "$OH"
+   mkdir -p "$OH" && unzip -q openhab-5.3.0-SNAPSHOT-secrets-alpha-7.zip -d "$OH"
    ```
 
    On Linux:
 
    ```bash
    OH=~/openhab-alpha
-   mkdir -p "$OH" && tar -xzf openhab-5.3.0-SNAPSHOT-secrets-alpha-6.tar.gz -C "$OH"
+   mkdir -p "$OH" && tar -xzf openhab-5.3.0-SNAPSHOT-secrets-alpha-7.tar.gz -C "$OH"
    ```
 
 1. The archive also has the OpenBao add-on, which starts its own server and can download about 180 MB. This page does not need it. To use only local encryption, delete it before the first start:
@@ -66,13 +66,13 @@ The alpha runs next to an existing openHAB, with its own folder and its own port
 
 ### Windows
 
-Follow [Alpha Setup: Windows](Secrets-Alpha-Setup-Windows#install-the-alpha) with the alpha 6 archive.
+Follow [Alpha Setup: Windows](Secrets-Alpha-Setup-Windows#install-the-alpha) with the alpha 7 archive.
 To use only local encryption, delete the OpenBao JAR file from `addons\` before the first start.
 Skip the OpenBao server, the three `org.openhab.secrets.openbao` settings and the enrollment.
 
 ### Linux With a TPM
 
-Follow [Alpha Setup: Linux with a TPM](Secrets-Alpha-Setup#install-the-alpha) with the alpha 6 archive, and with these changes:
+Follow [Alpha Setup: Linux with a TPM](Secrets-Alpha-Setup#install-the-alpha) with the alpha 7 archive, and with these changes:
 
 - Skip the parts about the OpenBao server, the AppRole and the `secret_id`.
 - In `conf/services/runtime.cfg`, set only `org.openhab.lsp:port=5008`.
@@ -82,7 +82,10 @@ Without its own key, the OpenBao add-on starts no server, so you can leave it in
 
 ## Prepare the Key
 
-Open Settings → Secrets in the Main UI.
+From alpha 7, the wizard in Settings → Secrets does this step: select `Set up secrets`, and then `Local Encryption`.
+It creates the key and shows the recovery key, so that you can save it offline.
+
+Without the wizard, open Settings → Secrets in the Main UI.
 The page shows what protects the key, for example `The TPM of this host`, and the state of the key:
 
 | The page shows                                        | Next step                                                          |
@@ -224,8 +227,9 @@ org.openhab.secrets.platform:softwareConfirmation=INSECURE
 
 ## Upgrade From an Older Alpha
 
-- **From alpha 5 or 5.1,** the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-6) lists the files to replace.
-- **From alpha 4,** also replace the files that the [notes of alpha 5](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5) list. Take all of them from the alpha 6 archive.
+- **From alpha 6,** the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-7) lists the files to replace.
+- **From alpha 5 or 5.1,** use the list in the [notes of alpha 6](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-6), and take the files from the alpha 7 archive.
+- **From alpha 4,** also replace the files that the [notes of alpha 5](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5) list. Take all of them from the alpha 7 archive.
 
 If you use OpenBao, keep its JAR file in `addons/`.
 

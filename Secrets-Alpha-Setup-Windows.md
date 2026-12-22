@@ -21,8 +21,9 @@ Only that account can use the key, and only that account can read the folder of 
 So openHAB runs as a Windows service with the virtual account `NT SERVICE\openHAB`.
 LocalSystem also works, but every service that runs as LocalSystem can then use the key.
 
-If openHAB starts once as another account with `backend=cng`, it creates a key for that account.
-So set the backend only after the service account is set, in step 6 below.
+If a secrets add-on runs while openHAB runs as another account, openHAB creates a key for that account.
+The automatic detection of the backend, from alpha 4, does this too.
+So the add-ons stay out of the first start, and step 6 below puts them back.
 
 ## Install the Alpha
 
@@ -54,9 +55,11 @@ The commands use the folder `C:\opt\openhab-alpha`. Another folder works too.
    "@
    ```
 
-1. Start openHAB once in a console, to install the Windows service wrapper of Karaf:
+1. Start openHAB once in a console, to install the Windows service wrapper of Karaf. The first two lines keep the add-ons out of this start:
 
    ```powershell
+   Rename-Item "$OH\addons" addons-later
+   New-Item -ItemType Directory "$OH\addons" | Out-Null
    $env:OPENHAB_HTTP_PORT = '8081'
    $env:OPENHAB_HTTPS_PORT = '8444'
    & "$OH\start.bat"
@@ -127,9 +130,11 @@ The commands use the folder `C:\opt\openhab-alpha`. Another folder works too.
    icacls $OH /grant "NT SERVICE\openHAB:(OI)(CI)M" /T /C /Q
    ```
 
-1. Set the backend, and start the service:
+1. Put the add-ons back, set the backend, and start the service:
 
    ```powershell
+   Remove-Item "$OH\addons" -Recurse
+   Rename-Item "$OH\addons-later" addons
    Add-Content "$OH\conf\services\runtime.cfg" 'org.openhab.secrets.platform:backend=cng'
    Start-Service openHAB
    ```

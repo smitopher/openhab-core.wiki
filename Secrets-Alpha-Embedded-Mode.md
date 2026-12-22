@@ -27,40 +27,30 @@ The alpha contains unmerged code. Do not use it for a production installation, a
 
 ## Install the Alpha
 
-1. Download alpha 6 from the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-6), and check its SHA-256 hash.
+1. Download alpha 7 from the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-7), and check its SHA-256 hash.
 1. Follow the setup page of your platform from the table above, with these changes:
    - Skip the parts about the OpenBao server, the AppRole and the enrollment.
    - Skip the settings in `conf/services/runtime.cfg`. The backend `auto` and embedded mode are the defaults. Only `pkcs11` needs its settings.
    - Leave the OpenBao add-on in `addons/`.
-1. **Only with `systemd-creds`:** root seals the key of embedded mode once, before the first start, because openHAB cannot write to this backend:
+   - On Linux with a TPM, leave the `LoadCredentialEncrypted` line out of the service file. Without its credential, the service does not start.
+1. Start openHAB, open `http://localhost:8081` on the host, and create the administrator account.
 
-   ```shell
-   sudo mkdir -p /etc/credstore.openhab
-   head -c 32 /dev/urandom | sudo systemd-creds encrypt --with-key=tpm2 \
-       --name=org.openhab.secrets.openbao.embedded - /etc/credstore.openhab/org.openhab.secrets.openbao.embedded
-   ```
+## Follow the Wizard
 
-   Then add this line to the `[Service]` section of the openHAB unit, next to any other credential:
+1. In the first-use wizard, go to the step `Protect Your Passwords`, and select `Set Up OpenBao`. If you skipped the wizard, open Settings → Secrets, and select `Set up secrets`.
+1. **Only on Linux with a TPM:** openHAB cannot write the key itself, so root creates it. The step leads to Settings → Secrets. The wizard there shows the commands with the name of your openHAB service. Run them in a terminal on the host, and then continue in the wizard. The commands restart openHAB.
+1. Wait until OpenBao is ready. The first start can take a few minutes, because openHAB may have to download OpenBao.
+1. Enter your openHAB password, and save the recovery key in a password manager or on paper. Do not keep it on the openHAB host.
 
-   ```ini
-   LoadCredentialEncrypted=org.openhab.secrets.openbao.embedded:/etc/credstore.openhab/org.openhab.secrets.openbao.embedded
-   ```
+## The Recovery Key
 
-1. Start openHAB. Within about a minute, the log shows `The embedded OpenBao server is ready`.
+The hardware of the host locks the secrets, so a backup of openHAB alone cannot open them on another host.
+Anyone with the recovery key and a copy of the openHAB data can read every secret.
 
-## Show the Recovery Key
-
-openHAB keeps the unseal key as the recovery key until you show it.
-Until then, it logs a warning at every start.
-Open the [console](https://www.openhab.org/docs/administration/console.html) on port 8102 and run:
-
-```shell
-openhab:openbao recovery
-```
-
-The command shows the key once and deletes openHAB's copy.
-For a test, you can skip this step, or show the key and throw it away.
-A restore on other hardware with the recovery key is not available in alpha 6. The recovery key of local encryption works on a new host.
+- **openHAB shows the key only once.** Then it deletes its own copy. If you select `Later`, Settings → Secrets still offers the key, and openHAB logs a warning at every start.
+- **The Main UI needs HTTPS for this,** or a browser on the openHAB host. Over HTTP from another computer, the popup leads to the HTTPS address.
+- **The console also shows the key,** with `openhab:openbao recovery`.
+- **openHAB cannot restore OpenBao on other hardware yet.** Save the key anyway, because openHAB does not show it again. The recovery key of local encryption works on a new host.
 
 ## Store and Use a Secret
 
@@ -161,8 +151,9 @@ To add a user, reset the server first.
 
 ## Upgrade From Alpha 4 or Later
 
-- **From alpha 5 or 5.1,** the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-6) lists the files to replace. In alpha 5, delete the old folder `addons-optional/` too.
-- **From alpha 4,** also replace the files that the [notes of alpha 5](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5) list. Take all of them from the alpha 6 archive.
+- **From alpha 6,** the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-7) lists the files to replace.
+- **From alpha 5 or 5.1,** use the list in the [notes of alpha 6](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-6), and take the files from the alpha 7 archive. In alpha 5, delete the old folder `addons-optional/` too.
+- **From alpha 4,** also replace the files that the [notes of alpha 5](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5) list. Take all of them from the alpha 7 archive.
 
 Keep the OpenBao JAR file in `addons/`. The secrets and the server stay.
 
