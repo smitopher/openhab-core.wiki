@@ -226,6 +226,13 @@ Alpha 5 is the alpha 4 archives with local encryption, the REST endpoints, and O
 - **Release:** the pre-release [Secrets API alpha 5](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5). Its tag `secrets-alpha-5` points to `337ceb8b0`.
 - **Image:** none.
 
+### Alpha 5.1
+
+Alpha 5.1 is the alpha 5 archives with the OpenBao add-on and its README back in `addons/`, and without the folder `addons-optional/`. `TEST-RELEASE.txt` also changed, and no other file did.
+
+- **Release:** the pre-release [Secrets API alpha 5.1](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5.1). Its tag `secrets-alpha-5.1` points to `337ceb8b0`, the core of the build.
+- **Image:** none.
+
 ## What Was Tested
 
 | Check                                                                 | Result                                                                          |
@@ -253,6 +260,7 @@ Alpha 5 is the alpha 4 archives with local encryption, the REST endpoints, and O
 | Alpha 5 upgrade on Linux with a physical TPM                          | 17 of 17 checks pass, also with the `software` backend                          |
 | Alpha 5 upgrade on Windows 11 with a firmware TPM 2.0                 | 12 of 12 checks pass                                                            |
 | Alpha 5 fresh installation on macOS 27.3 on an M2 Mac                 | Values from the console and REST work, also after a restart                     |
+| Alpha 5.1 fresh installations on macOS 27.3 on an M2 Mac              | Both add-ons work together, with `secure-enclave` and with `software`           |
 
 The first run was in a Hyper-V VM with a virtual TPM.
 The second run was on a mini PC with an Intel firmware TPM (PTT) and Secure Boot off, next to a production openHAB 5.3.0.M6 on the same host.

@@ -27,11 +27,11 @@ The alpha contains unmerged code. Do not use it for a production installation, a
 
 ## Install the Alpha
 
-1. Download alpha 5 from the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5), and check its SHA-256 hash.
+1. Download alpha 5.1 from the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5.1), and check its SHA-256 hash.
 1. Follow the setup page of your platform from the table above, with these changes:
    - Skip the parts about the OpenBao server, the AppRole and the enrollment.
    - Skip the settings in `conf/services/runtime.cfg`. The backend `auto` and embedded mode are the defaults. Only `pkcs11` needs its settings.
-1. Copy `org.openhab.secrets.openbao-5.3.0-SNAPSHOT.jar` from `addons-optional/` into `addons/`. From alpha 5, the add-on is optional, so it does not start by itself.
+   - Leave the OpenBao add-on in `addons/`. Only in alpha 5, you must copy it there from `addons-optional/`.
 1. **Only with `systemd-creds`:** root seals the key of embedded mode once, before the first start, because openHAB cannot write to this backend:
 
    ```shell

@@ -22,7 +22,7 @@ The alpha contains unmerged code. Do not use it for a production installation, a
 
 ## Install the Alpha
 
-Download alpha 5 from the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5), and check its SHA-256 hash.
+Download alpha 5.1 from the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5.1), and check its SHA-256 hash.
 The alpha runs next to an existing openHAB, with its own folder and its own ports.
 
 ### macOS, or Linux Without a TPM
@@ -31,14 +31,20 @@ The alpha runs next to an existing openHAB, with its own folder and its own port
 
    ```bash
    OH=~/openhab-alpha
-   mkdir -p "$OH" && unzip -q openhab-5.3.0-SNAPSHOT-secrets-alpha-5.zip -d "$OH"
+   mkdir -p "$OH" && unzip -q openhab-5.3.0-SNAPSHOT-secrets-alpha-5.1.zip -d "$OH"
    ```
 
    On Linux:
 
    ```bash
    OH=~/openhab-alpha
-   mkdir -p "$OH" && tar -xzf openhab-5.3.0-SNAPSHOT-secrets-alpha-5.tar.gz -C "$OH"
+   mkdir -p "$OH" && tar -xzf openhab-5.3.0-SNAPSHOT-secrets-alpha-5.1.tar.gz -C "$OH"
+   ```
+
+1. The archive also has the OpenBao add-on, which starts its own server and can download about 180 MB. This page does not need it. To use only local encryption, delete it before the first start:
+
+   ```bash
+   rm "$OH/addons/org.openhab.secrets.openbao-5.3.0-SNAPSHOT.jar"
    ```
 
 1. Move the console and the language server to free ports:
@@ -59,12 +65,14 @@ The alpha runs next to an existing openHAB, with its own folder and its own port
 
 ### Windows
 
-Follow [Alpha Setup: Windows](Secrets-Alpha-Setup-Windows#install-the-alpha) with the alpha 5 archive.
+Follow [Alpha Setup: Windows](Secrets-Alpha-Setup-Windows#install-the-alpha) with the alpha 5.1 archive.
+To use only local encryption, delete the OpenBao JAR file from `addons\` before the first start.
 Skip the OpenBao server, the three `org.openhab.secrets.openbao` settings and the enrollment.
 
 ### Linux With a TPM
 
-Follow [Alpha Setup: Linux with a TPM](Secrets-Alpha-Setup#install-the-alpha) with the alpha 5 archive, and skip the OpenBao parts.
+Follow [Alpha Setup: Linux with a TPM](Secrets-Alpha-Setup#install-the-alpha) with the alpha 5.1 archive, and skip the OpenBao parts.
+Without its own key, the OpenBao add-on starts no server, so you can leave it in `addons/` or delete it.
 The backend `systemd-creds` is read-only for openHAB, so root creates the key once, before the first start:
 
 ```shell

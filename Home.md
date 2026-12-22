@@ -7,7 +7,7 @@ The alpha contains unmerged code. Do not use it for a production installation.
 
 The beta follows when all five phases of the RFC are built. [Beta Criteria](Secrets-API-for-Maintainers#beta-criteria) lists them.
 
-Download: [Secrets API alpha 5](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5), a pre-release with archives for Linux, Windows and macOS. Alpha 5 adds local encryption, which encrypts the passwords in your configuration without a server. It is the quickest way to try the alpha, so start with [Alpha Setup: Local Encryption](Secrets-Alpha-Local-Encryption). The OpenBao add-on is now optional, in the folder `addons-optional/`.
+Download: [Secrets API alpha 5.1](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5.1), a pre-release with archives for Linux, Windows and macOS. Alpha 5 adds local encryption, which encrypts the passwords in your configuration without a server. It is the quickest way to try the alpha, so start with [Alpha Setup: Local Encryption](Secrets-Alpha-Local-Encryption). The OpenBao add-on is also installed, and you can delete it if you only want local encryption.
 
 **Wanted: a tester with a Raspberry Pi.** We have no result from a Raspberry Pi or another arm64 Linux host yet.
 
