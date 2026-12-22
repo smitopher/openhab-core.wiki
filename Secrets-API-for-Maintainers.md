@@ -219,7 +219,7 @@ Alpha 5 is the alpha 4 archives with local encryption, the REST endpoints, and O
 
 - **Core:** the branch `secrets-alpha-5` at `337ceb8b0`. It is `secrets-alpha-4` with B8 merged in. B8 is at `dbe2802e2`.
   - **New bundle** `org.openhab.core.io.rest.secrets`, for administrators only. `GET /rest/secrets/status` returns the provider ids, the default provider and the platform backend. `POST /rest/secrets/{provider}/encrypt` takes `uid`, `parameter` and `value`, and returns `reference`.
-  - Section 6 of the RFC also lists capabilities, management URLs and the sealed state. The SPI has no source for them, so `status` does not return them.
+  - Section 6 of the RFC also lists capabilities, management URLs and the sealed state. `status` does not return them yet: `SecretService` does not pass on `isWritable()` and `getManagementUrl()` of a provider, and the SPI has nothing for the sealed state.
   - 188 tests of `secrets` pass and 4 are skipped off their platform. 14 tests of the REST bundle pass.
 - **Add-ons:** local encryption from `secrets-local` at `e931b2ae07` in `addons/`. The OpenBao add-on of alpha 4 moved to `addons-optional/`. The test binding is the same as in alpha 4.
 - **Archives:** the alpha 4 archives with a new secrets bundle, the REST bundle, its entries in the two distro feature files and in `userdata/etc/profile.cfg`, the add-ons as above, and `TEST-RELEASE.txt`.
