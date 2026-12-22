@@ -52,6 +52,8 @@ The add-on has two modes:
 
 Embedded mode answers part of open question 5 of the RFC, which asks whether openHAB wants to download, supervise and patch a security-critical binary. The add-on pins one OpenBao version with SHA-256 hashes, so a patch of OpenBao needs a new add-on release. An admin who wants to patch sooner installs `bao` and enters its path in the setting `baoPath`.
 
+**Planned for alpha 8:** in external mode, openHAB can log in with a TLS client certificate instead of an AppRole. openHAB creates the key, the platform secure storage seals it, and the admin of the server registers the certificate. Then no `secret_id` exists. Embedded mode keeps its AppRole. The alpha 7 archives do not contain this login yet.
+
 In external mode, a production server needs real storage, TLS certificates from your own CA, and an unseal method. The [server configuration](https://openbao.org/docs/configuration/seal/) describes the seal options.
 
 ## Further Reading

@@ -85,13 +85,13 @@ The test releases stay alpha releases until the Secrets API is feature complete,
 
 - **Phase 1** is code complete.
 - **Phase 2** is built, except the move to a new host in embedded mode.
-- **Phase 3:** the first two endpoints of `/rest/secrets` are built. The rest of `/rest/secrets`, export masking, the console commands, `SecretStore` with a scope for each add-on, and the OAuth migration.
+- **Phase 3:** the endpoints of `/rest/secrets` for the status, for encryption and for the key are built. Still open are the other endpoints, export masking, the console commands, `SecretStore` with a scope for each add-on, and the OAuth migration.
 - **Phase 4:** resolution for module handlers, profiles and services.
-- **Phase 5:** the Web UI and the documentation. In the UI, a user can configure the secrets add-on, store a secret and pick a secret. The console and a file editor are not necessary.
+- **Phase 5:** the Web UI and the documentation. The password fields, the page for the key and the setup wizards are built. Before the beta, a user must also be able to do the rest in the UI: configure the secrets add-on, store a secret and pick a secret. The console and a file editor are not necessary.
 
 Two things do not hold back the beta:
 
-- **Defects and hardware coverage.** The beta is there to find them. Testers can try hardware that no run covered yet during the beta, such as a Raspberry Pi or a hardware token for B3 and B4.
+- **Defects and hardware coverage.** The beta is there to find them. Testers can try hardware that no run covered yet during the beta, such as a Raspberry Pi or a hardware token for B4.
 - **Merges.** Beta releases come from the fork, like the alpha releases. The reviews of the pull requests continue in parallel.
 
 The feature freeze starts at the first release candidate, RC1, and not at the beta. So a beta release can still add a feature, and the releases from RC1 on fix only defects.
@@ -264,6 +264,25 @@ Alpha 7 is the alpha 6 archives with seven files replaced:
 - **Archives:** the two core bundles, the Main UI bundle, both add-ons, `README-openbao.md` and `TEST-RELEASE.txt` replaced.
 - **Release:** the pre-release [Secrets API alpha 7](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-7). Its tag `secrets-alpha-7` points to `902fb56ad`.
 - **Image:** none.
+
+### Alpha 8 (Planned)
+
+Alpha 8 adds the login to an external OpenBao server with a client certificate. The code does not exist yet. Section 4 of the RFC has the design.
+
+- **Core:** B11, on B10. An SPI for the client identity of a provider, and REST actions to create the certificate, install a signed one and test the login.
+- **OpenBao add-on:** O5. A P-256 key that the platform secure storage seals, and the login with the `cert` auth method. New settings choose the login method, and AppRole stays the default.
+- **Main UI:** U3. The choice "My own OpenBao server" in the wizard of Settings → Secrets.
+
+A test of OpenBao 2.7.4 with a dev server on 2026-12-22 decided these points:
+
+| Test                                                         | Result                                                       |
+| ------------------------------------------------------------ | ------------------------------------------------------------ |
+| Login with a registered self-signed certificate              | Works                                                        |
+| Login with an expired certificate, self-signed or from a CA  | OpenBao refuses it                                           |
+| Two self-signed certificates in one role                     | Only the first one works, so each certificate needs a role   |
+| A certificate that is only for server authentication         | OpenBao refuses to register it                               |
+| Renewal of the token without the client certificate          | OpenBao refuses it                                           |
+| Renewal of the token after the certificate expired           | OpenBao refuses it, but the token works until its own end    |
 
 ## What Was Tested
 
