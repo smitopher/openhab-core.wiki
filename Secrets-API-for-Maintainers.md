@@ -75,6 +75,7 @@ B3 to B6 have this commit through a merge.
 - **Alpha 6 OpenBao add-on.** The branch is at `51a6b64ccd`. The embedded server uses TLS 1.3 with a certificate that the add-on makes at each start, and openHAB trusts only that one. The add-on checks both ports before the start, and registers its provider again when the server is ready, so that core resolves waiting references at once. 153 tests run, and 2 of them are skipped off their platform.
 - **Alpha 6 local encryption.** The branch `secrets-local-alpha6` is at `041287991e`. The add-on offers its key actions to the Main UI, names the setup commands for `systemd-creds`, and describes the use of a YubiKey. 66 tests pass.
 - **Alpha 7 add-ons.** Both depend on B10. The OpenBao branch is at `07e08c2cde`: the add-on reports the state of its server, and offers its recovery key and the setup commands to the Main UI. 162 tests pass or are skipped off their platform. The local encryption branch is at `9bf036118e`: the wizard can create the key before the first password. 67 tests pass.
+- **Alpha 8 OpenBao add-on.** The branch is at `8d7cd199e4`. The add-on tests an external server at the start, does not repeat a refused login for 20 minutes, and offers the command that seals the `secret_id`. Its settings page also shows when the add-on comes from the `addons` folder. 170 tests run, and 2 of them are skipped off their platform.
 - **Test binding.** Its Thing resolves a `secret` setting and goes online only when the SHA-256 of the result matches `expectedSha256`. It never shows the secret. A channel checks a secret in channel configuration, and a switch saves the resolved configuration back so that core must keep the reference.
 
 Static analysis reports one error for each secrets add-on: `addon.xml` uses the type `secrets`, which the published schema does not know yet. The error goes away when C2 is merged and openhab.org publishes the new schema.
@@ -265,13 +266,19 @@ Alpha 7 is the alpha 6 archives with seven files replaced:
 - **Release:** the pre-release [Secrets API alpha 7](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-7). Its tag `secrets-alpha-7` points to `902fb56ad`.
 - **Image:** none.
 
-### Alpha 8 (Planned)
+### Alpha 8
 
-Alpha 8 changes the wizard in Settings → Secrets. The code does not exist yet. Section 7 of the RFC has the design.
+Alpha 8 is the alpha 7 archives with five files replaced. Section 7 of the RFC has the design.
 
-- **Main UI:** U3. The wizard covers only OpenBao and first asks where it runs: on the openHAB host, or on your own server. The settings page of the OpenBao add-on opens the same wizard.
-- **Local encryption:** L4 and U4. It is not a choice in the OpenBao wizard. The add-on gets a settings page and a separate wizard in Settings → Secrets, which shows only when the add-on is installed. The key storage does not change.
+- **Core:** the branch `secrets-alpha-8` at `c8cff1a13`. It is `secrets-alpha-7` with the new commit of B10 merged in. Only the bundle `secrets` differs from alpha 7.
+  - **B10** adds `SystemdCredentialSetup.getCommandsForValue`. It returns a root command that asks for a value in the terminal and seals it.
+- **Main UI:** the branch [`secrets-ui`](https://github.com/smitopher/openhab-webui/tree/secrets-ui) at `16da3537`. The setup of OpenBao first asks where it runs: on the openHAB host, or on your own server (U3). The settings page of OpenBao opens the same setup. Local encryption has a separate setup in Settings → Secrets, which shows only while the add-on is installed (U4).
+- **OpenBao add-on:** `secrets-openbao-alpha4` at `8d7cd199e4`. In external mode, it logs in and encrypts a test value before it reports that it is ready.
+- **Local encryption and the test binding:** the same as in alpha 7. The separate setup needed no change in the add-on, so L4 of the RFC is not necessary.
 - **No certificate login.** An earlier plan had a login with a client certificate. It is dropped, because the operator manages an external server completely outside openHAB.
+- **Archives:** the core bundle, the Main UI bundle, the OpenBao add-on, `README-openbao.md` and `TEST-RELEASE.txt` replaced.
+- **Release:** the pre-release [Secrets API alpha 8](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-8). Its tag `secrets-alpha-8` points to `c8cff1a13`.
+- **Image:** none.
 
 ## What Was Tested
 
@@ -312,6 +319,11 @@ Alpha 8 changes the wizard in Settings → Secrets. The code does not exist yet.
 | Alpha 7 fresh installation on Windows 11 with a firmware TPM 2.0      | The wizard works, and 16 of 17 checks pass. The script waited too short.        |
 | Alpha 7 fresh installation on Ubuntu in WSL with a YubiKey 5C NFC     | The wizard works, and 17 of 17 checks pass                                      |
 | Alpha 7 fresh installation and upgrade on macOS 27.3 on an M2 Mac     | Both wizards work, and values from alpha 6 work after the upgrade               |
+| Alpha 8 unit tests of `secrets`, the OpenBao add-on and the Main UI   | 211, 170 and 480 tests pass. `secrets` skips 4 and the add-on skips 2.          |
+| Alpha 8 upgrade on Linux with a physical TPM                          | 11 of 12 checks pass. The failure was a login that an earlier run left behind.  |
+| Alpha 8 upgrade on Windows 11 with a firmware TPM 2.0                 | 10 of 10 checks pass, with an external server and back                          |
+| Alpha 8 upgrade on Ubuntu in WSL with a YubiKey 5C NFC                | 10 of 10 checks pass, with an external server and back                          |
+| Alpha 8 upgrade on macOS 27.3 on an M2 Mac                            | The setup works in a browser, also with a wrong token. This was an older build. |
 
 The first run was in a Hyper-V VM with a virtual TPM.
 The second run was on a mini PC with an Intel firmware TPM (PTT) and Secure Boot off, next to a production openHAB 5.3.0.M6 on the same host.
@@ -342,6 +354,9 @@ The tests found these defects in the Secrets API. Each one is fixed on its branc
 - **Alpha 6: the name of the service.** The setup commands always named `openhab`, so on a host with two openHAB services they named the wrong one. They now take the name of the running service.
 - **Alpha 4 to 6: a new Linux host with a TPM.** systemd sets `CREDENTIALS_DIRECTORY` only for a service with a credential, so core reported a host without a TPM until the first credential existed. Core now detects the TPM itself.
 - **Alpha 7: add-ons that start late.** openHAB can load the add-ons of the `addons` folder 45 seconds after its start. The wizard asked the add-on store for them and showed "Not Found". It now waits up to 3 minutes.
+- **Alpha 7: an external server that did not work.** The add-on reported that it was ready as soon as it had a `secret_id`, without a request to the server. It now logs in and encrypts a test value first.
+- **Alpha 8: a locked AppRole.** OpenBao locks a role for 15 minutes after five refused logins. The retries of the add-on reached that limit, and then a correct login failed too. The add-on now waits 20 minutes after a refused login. This was found and fixed before the release.
+- **Alpha 8: a command that did not end.** The first command to seal the `secret_id` had a second `sudo` in a pipe. With `sudo-rs` on Ubuntu 26.04, that took the terminal away from the question. It is now one command for root. This was found and fixed before the release.
 
 These findings are outside the Secrets API:
 
