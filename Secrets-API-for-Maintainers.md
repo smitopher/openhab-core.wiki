@@ -88,7 +88,7 @@ The test releases stay alpha releases until the Secrets API is feature complete,
 - **Phase 2** is built, except the move to a new host in embedded mode.
 - **Phase 3:** the endpoints of `/rest/secrets` for the status, for encryption and for the key are built. Still open are the other endpoints, export masking, the console commands, `SecretStore` with a scope for each add-on, and the OAuth migration.
 - **Phase 4:** resolution for module handlers, profiles and services.
-- **Phase 5:** the Web UI and the documentation. The password fields, the page for the key and the setup wizards are built. Before the beta, a user must also be able to do the rest in the UI: configure the secrets add-on, store a secret and pick a secret. The console and a file editor are not necessary.
+- **Phase 5:** the Web UI and the documentation. The password fields, the page for the key, and the setup of both add-ons are built. Before the beta, a user must also be able to do the rest in the UI: store a secret and pick a secret. The console and a file editor are not necessary.
 
 Two things do not hold back the beta:
 
