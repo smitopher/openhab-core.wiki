@@ -1,7 +1,7 @@
 > **AI-drafted:** Claude wrote this page from my decisions and test results, and I reviewed it.
 
-The Secrets API keeps no secret in core.
-Add-ons of the new `secrets` type store and encrypt the secrets, and [OpenBao](https://openbao.org/) is the first one.
+From alpha 9, openHAB encrypts the passwords in its configuration by itself, and most users need nothing else.
+Add-ons of the new `secrets` type can also store secrets, and [OpenBao](https://openbao.org/) is the first one.
 This page explains the choice, and the two modes of the OpenBao add-on.
 
 ## What OpenBao Is
@@ -41,7 +41,7 @@ OpenBao moved to the [OpenSSF](https://openssf.org/projects/) as a Sandbox proje
 
 ## Without OpenBao
 
-From alpha 5, a user who only wants to encrypt the passwords in the configuration does not need OpenBao. [Local encryption](Secrets-Alpha-Local-Encryption) does that with a key that the platform secure storage seals. It has no store, so it does not resolve `${SECRET:}`, and it has no logins for people and no audit log. From alpha 5.1, the archive installs both add-ons, and a user can delete the one that they do not need.
+A user who only wants to encrypt the passwords in the configuration does not need OpenBao. The [built-in encryption](Secrets-Alpha-Built-In-Encryption) of openHAB does that, also without special hardware. It has no store, so it does not resolve `${SECRET:}`, and it has no logins for people and no audit log. The archive also contains the OpenBao add-on, and a user can delete it.
 
 ## Two Modes
 

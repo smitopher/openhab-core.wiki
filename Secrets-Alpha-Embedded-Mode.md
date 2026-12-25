@@ -5,7 +5,7 @@ In embedded mode, openHAB runs its own OpenBao server on the same host, so you n
 openHAB starts the server, configures it and unseals it by itself, with a key that the hardware seals.
 To use an OpenBao server that you manage, see [Your Own OpenBao Server](Secrets-Alpha-External-OpenBao).
 
-**If you only want to encrypt the passwords in your configuration, you do not need OpenBao.** [Alpha Setup: Local Encryption](Secrets-Alpha-Local-Encryption) is quicker.
+**If you only want to encrypt the passwords in your configuration, you do not need OpenBao.** openHAB has [Built-In Encryption](Secrets-Alpha-Built-In-Encryption) from alpha 9, and it needs no hardware.
 
 The alpha contains unmerged code. Do not use it for a production installation, and use test values only.
 
@@ -28,7 +28,7 @@ The alpha contains unmerged code. Do not use it for a production installation, a
 
 ## Install the Alpha
 
-1. Download alpha 8 from the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-8), and check its SHA-256 hash.
+1. Download alpha 9 from the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-9), and check its SHA-256 hash.
 1. Follow the setup page of your platform from the table above, with these changes:
    - Skip the parts about the OpenBao server, the AppRole and the enrollment.
    - Skip the settings in `conf/services/runtime.cfg`. The backend `auto` and embedded mode are the defaults. Only `pkcs11` needs its settings.
@@ -38,7 +38,7 @@ The alpha contains unmerged code. Do not use it for a production installation, a
 
 ## Follow the Wizard
 
-1. In the first-use wizard, go to the step `Protect Your Passwords`, and select `Set Up OpenBao`. If you skipped the wizard, open Settings → Secrets, and select `Set up OpenBao`, then `Next`, and then `On this openHAB host`.
+1. In the first-use wizard, go to the step `Protect Your Passwords`, and select `Use OpenBao Instead`. If you skipped the wizard, open Settings → Secrets, and select `Set up OpenBao`, then `Next`, and then `On this openHAB host`.
 1. **Only on Linux with a TPM:** openHAB cannot write the key itself, so root creates it. The step leads to Settings → Secrets. The wizard there shows the commands with the name of your openHAB service. Run them in a terminal on the host, and then continue in the wizard. The commands restart openHAB.
 1. Wait until OpenBao is ready. The first start can take a few minutes, because openHAB may have to download OpenBao.
 1. Enter your openHAB password, and save the recovery key in a password manager or on paper. Do not keep it on the openHAB host.
@@ -51,7 +51,7 @@ Anyone with the recovery key and a copy of the openHAB data can read every secre
 - **openHAB shows the key only once.** Then it deletes its own copy. If you select `Later`, Settings → Secrets still offers the key, and openHAB logs a warning at every start.
 - **The Main UI needs HTTPS for this,** or a browser on the openHAB host. Over HTTP from another computer, the popup leads to the HTTPS address.
 - **The console also shows the key,** with `openhab:openbao recovery`.
-- **openHAB cannot restore OpenBao on other hardware yet.** Save the key anyway, because openHAB does not show it again. The recovery key of local encryption works on a new host.
+- **openHAB cannot restore OpenBao on other hardware yet.** Save the key anyway, because openHAB does not show it again. The recovery key of the built-in encryption works on a new host.
 
 ## Store and Use a Secret
 
@@ -117,6 +117,7 @@ The log is not rotated, and OpenBao refuses every request when the disk is full.
 - **The folder is closed.** Only the account that runs openHAB can open `userdata/openbao`. The key of embedded mode seals its files, so a copy is useless on other hardware.
 - **openHAB talks to its server with TLS.** The add-on makes a certificate at each start and trusts only that one. OpenBao reads the private key from the file `userdata/openbao/server.key`, which the add-on deletes when the server answers.
 - **Things with secrets start when the server is ready.** Until then, they wait with the reason `UNAVAILABLE`. In alpha 3 to 5.1, they could wait a minute longer.
+- **An interrupted first start begins again.** From alpha 9, the add-on starts with an empty OpenBao if openHAB stopped before it saved the keys. An OpenBao that an older alpha left in this state needs one [reset](#reset).
 - **A used port is named in the log.** If another program uses port 8210 or 8211, the add-on tries again every 30 seconds. You can also choose another `port` in its settings.
 - **A stopped server starts again.** If the `bao` process ends, the add-on starts it again after 30 seconds and unseals it.
 - **A key from other hardware is refused.** After a cleared TPM, or with a `userdata` from another host, the add-on refuses to start the server and says so in the log. It changes nothing in `userdata/openbao`.
@@ -152,10 +153,8 @@ To add a user, reset the server first.
 
 ## Upgrade From Alpha 4 or Later
 
-- **From alpha 7,** the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-8) lists the files to replace.
-- **From alpha 6,** use the list in the [notes of alpha 7](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-7), and take the files from the alpha 8 archive.
-- **From alpha 5 or 5.1,** use the list in the [notes of alpha 6](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-6), and take the files from the alpha 8 archive. In alpha 5, delete the old folder `addons-optional/` too.
-- **From alpha 4,** also replace the files that the [notes of alpha 5](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-5) list. Take all of them from the alpha 8 archive.
+- **From alpha 8,** the [release page](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-9) has the steps.
+- **From an older alpha,** make a new installation. We tested the upgrade only from alpha 8.
 
 Keep the OpenBao JAR file in `addons/`. The secrets and the server stay.
 

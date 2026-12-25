@@ -4,6 +4,8 @@ This page installs the Secrets API alpha on a Mac with Apple Silicon.
 The platform storage backend is `secure-enclave`, which keeps a P-256 key in the Secure Enclave of the Mac.
 The alpha runs next to an existing openHAB installation, with its own folder and its own user data. It moves its ports away from the defaults: HTTP 8081, HTTPS 8444, the language server 5008 and the Karaf console 8102.
 
+**If you only want to encrypt passwords, start with [Built-In Encryption](Secrets-Alpha-Built-In-Encryption).** This page connects the alpha to an OpenBao server, and it was written for alpha 2.1.
+
 The alpha contains unmerged code. Do not use it for a production installation, and use test values only.
 
 ## Prerequisites

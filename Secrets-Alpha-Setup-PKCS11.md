@@ -2,18 +2,95 @@
 
 This page configures the `pkcs11` backend of the Secrets API alpha, on a host or in a Docker container.
 `pkcs11` keeps an EC key on a token, such as a YubiKey, a secure element or an HSM, and reaches it through the `SunPKCS11` provider of Java.
+From alpha 9, the key can protect the [built-in encryption](Secrets-Alpha-Built-In-Encryption) or OpenBao.
 Use it where no other backend fits: in a container, on a Raspberry Pi without a TPM board, or on an Intel Mac.
 
 The alpha contains unmerged code. Do not use it for a production installation, and use test values only.
 
-**Test status.** Alpha 6 ran with a YubiKey 5C NFC on Ubuntu in WSL, with local encryption and with embedded OpenBao. The alpha 2 tests ran with SoftHSM2, a software token, on Linux and in Docker. A report from another token, or from a Raspberry Pi, helps.
+**Test status.** A YubiKey 5C NFC worked with `libykcs11` on Ubuntu in WSL in alpha 6, and with the built-in encryption in the Debian and Alpine images of openhab-docker in alpha 9. openHAB ran as root in those containers. The alpha 2 tests ran with SoftHSM2, a software token, on Linux and in Docker. A report from another token, or from a Raspberry Pi, helps.
 
-**For a YubiKey on Linux, use the steps in `addons/README-local.md` of the alpha 6 archive.** They create the key with `ykman`, and they include the polkit rule that a service needs to reach the YubiKey. The rest of this page is for other tokens and for containers.
+**For a YubiKey on Linux, start with [YubiKey on Linux](#yubikey-on-linux).** The rest of this page is for other tokens and for containers.
+
+## YubiKey on Linux
+
+openHAB can use a YubiKey 5 with the backend `pkcs11`.
+The commands are for Ubuntu and Debian, and for a service that runs as the user `openhab`.
+
+1. Install the smart card service and the YubiKey tools, and then plug in the YubiKey:
+
+   ```bash
+   sudo apt install pcscd ykcs11 yubikey-manager
+   sudo systemctl restart systemd-udevd
+   ```
+
+1. If the YubiKey is new, change its factory PIN `123456`, its factory PUK `12345678` and its management key.
+   The PUK unlocks the YubiKey after three wrong PINs, so write it down.
+
+   ```bash
+   sudo ykman piv access change-pin
+   sudo ykman piv access change-puk
+   sudo ykman piv access change-management-key --algorithm AES256 --protect
+   ```
+
+1. Look at `sudo ykman piv info`.
+   If slot 9D is in use, stop here.
+   The next step replaces its key, and nothing can bring the old key back.
+1. Create a key and its certificate in slot 9d.
+   With this touch policy, openHAB can start when nobody is there.
+
+   ```bash
+   sudo ykman piv keys generate --algorithm ECCP256 --pin-policy ONCE --touch-policy NEVER 9d /root/9d.pem
+   sudo ykman piv certificates generate --subject "CN=openHAB" --valid-days 3650 9d /root/9d.pem
+   sudo rm /root/9d.pem
+   ```
+
+1. Allow openHAB to use the smart card service.
+   Without this rule, only a person who is logged in at the host can use it.
+   Save the rule as `/etc/polkit-1/rules.d/50-openhab-pcscd.rules`:
+
+   ```javascript
+   polkit.addRule(function(action, subject) {
+       if ((action.id == "org.debian.pcsc-lite.access_pcsc" || action.id == "org.debian.pcsc-lite.access_card")
+               && subject.user == "openhab") {
+           return polkit.Result.YES;
+       }
+   });
+   ```
+
+1. Give openHAB the PIN, because it logs in to the YubiKey at every start.
+   This command asks for the PIN and does not show it:
+
+   ```bash
+   read -rsp "PIN: " PIN && printf %s "$PIN" | sudo sh -c 'umask 077; cat > /etc/openhab-yubikey.pin'; unset PIN
+   sudo chown openhab:openhab /etc/openhab-yubikey.pin
+   ```
+
+   On a host with a TPM, openHAB refuses a PIN file.
+   Seal the PIN with the TPM there, as the description of the setting `PKCS#11 PIN Credential` explains.
+1. Open Settings → Secrets → Hardware settings in the Main UI, and enter these values:
+
+   | Setting           | Value                                    |
+   |-------------------|------------------------------------------|
+   | Backend           | `PKCS#11 token (YubiKey PIV, HSM)`       |
+   | PKCS#11 Library   | `/usr/lib/x86_64-linux-gnu/libykcs11.so` |
+   | PKCS#11 Key Alias | `X.509 Certificate for Key Management`   |
+   | PKCS#11 PIN File  | `/etc/openhab-yubikey.pin`               |
+
+   On a Raspberry Pi with a 64-bit system, the library is in `/usr/lib/aarch64-linux-gnu`.
+
+1. For the built-in encryption, open Settings → Secrets → `Protected by`, and choose the hardware as the `Master Password`.
+
+The Secrets page then shows the YubiKey as `Ready`.
+If it does not, the page and the log of openHAB name the cause.
+Each start with a wrong PIN uses one of the three attempts, so correct the PIN before you restart openHAB.
+
+Things that run stay online when you remove the YubiKey.
+After you plug it in again, restart openHAB or save the settings again.
 
 ## Prerequisites
 
 - **A token with an EC P-256 key** that has the `CKA_DERIVE` attribute, which allows ECDH. See [Create the Key](#create-the-key).
-- **The PKCS#11 library of the token**, for example `libykcs11.so` for a YubiKey, or `opensc-pkcs11.so` from OpenSC.
+- **The PKCS#11 library of the token**, for example `libykcs11.so` for a YubiKey, or `opensc-pkcs11.so` from OpenSC for another token. OpenSC of Debian 13 did not work with a YubiKey.
 - **The PIN of the token in a file** that only the openHAB user can read. On a Linux host with a TPM and systemd, seal the PIN with `systemd-creds` instead, as [The PIN on a Host With a TPM](#the-pin-on-a-host-with-a-tpm) describes.
 - **Only for OpenBao in external mode:** an OpenBao server with TLS, as [Alpha Setup](Secrets-Alpha-Setup#prepare-openbao) describes.
 
@@ -68,13 +145,13 @@ Seal the PIN as a `systemd-creds` credential, the same way as the `secret_id` in
 
 ## Docker
 
-The alpha image is `ghcr.io/smitopher/secrets-alpha:2.1`. It is an unofficial test build of unmerged code, based on the openhab-docker image for Debian.
+Alpha 9 has no published image. The newest alpha image is still alpha 2.1, which has no built-in encryption: `ghcr.io/smitopher/secrets-alpha:2.1`. It is an unofficial test build of unmerged code, based on the openhab-docker image for Debian.
 It runs openHAB as the user and group 9001, like the official image.
 It contains the OpenBao add-on and the test binding, and Docker copies them into the `addons` volume at the first start. Do not mount a host folder on `/openhab/addons`, because that hides them.
 The image is built for x86-64 only.
 
 - **The PKCS#11 library.** The image contains OpenSC and the YubiKey library `libykcs11`. For another token, build an image on top of it.
-- **The token.** A USB token needs the PC/SC service of the host. Mount its socket with `-v /run/pcscd:/run/pcscd`. Without a reachable token, `libykcs11` fails with `CKR_DEVICE_ERROR`, and openHAB logs `Cannot load the PKCS#11 library`.
+- **The token.** A USB token needs the PC/SC service of the host. Mount its socket with `-v /run/pcscd:/run/pcscd`. If the host uses polkit for `pcscd`, it refuses the user 9001 of the container until you add a rule for that user on the host. We did not test such a rule. Without a reachable token, `libykcs11` fails with `CKR_DEVICE_ERROR`, and openHAB logs `Cannot load the PKCS#11 library`.
 - **The PIN file** comes in as a secret. Its mode decides whether the backend accepts it:
   - **Docker Compose** mounts a file secret from the host and keeps the owner and the mode of the host file. Give the host file the owner 9001 and mode 0400, or the group 9001 and mode 0440.
   - **Docker Swarm** gives a secret the mode 0444 by default, which the backend refuses. Set `mode: 0440` and `gid: "9001"` on the secret.

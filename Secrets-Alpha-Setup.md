@@ -4,6 +4,8 @@ This page installs the Secrets API alpha on a Linux host with a TPM.
 Other platforms have their own pages: [Windows](Secrets-Alpha-Setup-Windows), [macOS](Secrets-Alpha-Setup-macOS), and [PKCS#11 tokens and Docker](Secrets-Alpha-Setup-PKCS11).
 The alpha runs next to an existing openHAB installation, with its own directory and its own user data. It moves its ports away from the defaults: HTTP 8081, HTTPS 8444, the language server 5008 and the Karaf console 8102.
 
+**If you only want to encrypt passwords, start with [Built-In Encryption](Secrets-Alpha-Built-In-Encryption).** This page connects the alpha to an OpenBao server, and it was written for alpha 2.1.
+
 The alpha contains unmerged code. Do not use it for a production installation, and use test values only.
 
 **Docker and Kubernetes:** see [PKCS#11 tokens and Docker](Secrets-Alpha-Setup-PKCS11#docker) for the alpha image.

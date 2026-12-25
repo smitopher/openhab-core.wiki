@@ -19,32 +19,33 @@ graph LR
   A5 --> A6
   A5 --> A7
   A5 --> A8
-  A2 --> B1 --> B2 --> B3 --> B4 --> B5 --> B6 --> B7 --> B8 --> B9 --> B10
+  A2 --> B1 --> B2 --> B3 --> B4 --> B5 --> B6 --> B7 --> B8 --> B9 --> B10 --> B11
   C1 --> C2
 ```
 
-| PR | Branch                              | Change                                                         | Depends on | Status                      |
-| -- | ----------------------------------- | -------------------------------------------------------------- | ---------- | --------------------------- |
-| A1 | `secrets-a1-log-config-keys`        | Keep configuration values out of logs and the Thing status     | –          | Merged, #6065               |
-| A2 | `secrets-a2-variable-resolver`      | Add the `VariableResolver` SPI to config.core                  | –          | In review, #6064            |
-| C1 | `secrets-c1-derive-addon-types`     | Derive the add-on type lists from `AddonType`                  | –          | In review, #6067            |
-| A3 | `secrets-a3-skip-reference-checks`  | Skip value checks for whole-value references                   | A2         | Done, opens after A2        |
-| A4 | `secrets-a4-resolve-in-callback`    | Resolve effective configuration in `ThingHandlerCallback`      | A2         | Done, opens after A2        |
-| A5 | `secrets-a5-framework-resolution`   | Use framework resolution in `BaseThingHandler`                 | A3, A4     | Done, opens after A3 and A4 |
-| A6 | `secrets-a6-hold-pending-things`    | Hold Things until their references resolve                     | A5         | Done, opens after A5        |
-| A7 | `secrets-a7-keep-references`        | Keep references when handlers save configuration               | A5         | Done, opens after A5        |
-| A8 | `secrets-a8-channel-config-helpers` | Add channel configuration helpers                              | A5         | Done, opens after A5        |
-| B1 | `secrets-b1-secrets-bundle`         | Add the `org.openhab.core.secrets` bundle with `SecretService` | A2         | Done, opens after A2        |
-| B2 | `secrets-b2-systemd-creds`          | Add platform secure storage with `systemd-creds`               | B1         | Done, opens after B1        |
-| B3 | `secrets-b3-pkcs11`                 | Add the `pkcs11` backend                                       | B2         | Done, opens after B2        |
-| B4 | `secrets-b4-tpm-pin`                | Read the `pkcs11` PIN from a TPM-sealed credential             | B3         | Done, opens after B3        |
-| B5 | `secrets-b5-cng`                    | Add the `cng` backend for Windows                              | B4         | Done, opens after B4        |
-| B6 | `secrets-b6-secure-enclave`         | Add the `secure-enclave` backend for macOS                     | B5         | Done, opens after B5        |
-| B7 | `secrets-b7-software`               | Detect hardware, and add the `software` backend                | B6         | Done, opens after B6        |
-| B8 | `secrets-b8-rest`                   | Add REST endpoints for the status and for encryption           | B7         | Done, opens after B7        |
-| B9 | `secrets-b9-key-management`         | Add REST actions for the key, and setup commands               | B8         | Done, opens after B8        |
-| B10 | `secrets-b10-setup`                | Add what a setup wizard needs                                  | B9         | Done, opens after B9        |
-| C2 | `secrets-c2-secrets-addon-type`     | Add the `secrets` add-on type                                  | C1         | Done, opens after C1        |
+| PR  | Branch                              | Change                                                         | Depends on | Status                      |
+| --- | ----------------------------------- | -------------------------------------------------------------- | ---------- | --------------------------- |
+| A1  | `secrets-a1-log-config-keys`        | Keep configuration values out of logs and the Thing status     | –          | Merged, #6065               |
+| A2  | `secrets-a2-variable-resolver`      | Add the `VariableResolver` SPI to config.core                  | –          | In review, #6064            |
+| C1  | `secrets-c1-derive-addon-types`     | Derive the add-on type lists from `AddonType`                  | –          | In review, #6067            |
+| A3  | `secrets-a3-skip-reference-checks`  | Skip value checks for whole-value references                   | A2         | Done, opens after A2        |
+| A4  | `secrets-a4-resolve-in-callback`    | Resolve effective configuration in `ThingHandlerCallback`      | A2         | Done, opens after A2        |
+| A5  | `secrets-a5-framework-resolution`   | Use framework resolution in `BaseThingHandler`                 | A3, A4     | Done, opens after A3 and A4 |
+| A6  | `secrets-a6-hold-pending-things`    | Hold Things until their references resolve                     | A5         | Done, opens after A5        |
+| A7  | `secrets-a7-keep-references`        | Keep references when handlers save configuration               | A5         | Done, opens after A5        |
+| A8  | `secrets-a8-channel-config-helpers` | Add channel configuration helpers                              | A5         | Done, opens after A5        |
+| B1  | `secrets-b1-secrets-bundle`         | Add the `org.openhab.core.secrets` bundle with `SecretService` | A2         | Done, opens after A2        |
+| B2  | `secrets-b2-systemd-creds`          | Add platform secure storage with `systemd-creds`               | B1         | Done, opens after B1        |
+| B3  | `secrets-b3-pkcs11`                 | Add the `pkcs11` backend                                       | B2         | Done, opens after B2        |
+| B4  | `secrets-b4-tpm-pin`                | Read the `pkcs11` PIN from a TPM-sealed credential             | B3         | Done, opens after B3        |
+| B5  | `secrets-b5-cng`                    | Add the `cng` backend for Windows                              | B4         | Done, opens after B4        |
+| B6  | `secrets-b6-secure-enclave`         | Add the `secure-enclave` backend for macOS                     | B5         | Done, opens after B5        |
+| B7  | `secrets-b7-software`               | Detect hardware, and add the `software` backend                | B6         | Done, opens after B6        |
+| B8  | `secrets-b8-rest`                   | Add REST endpoints for the status and for encryption           | B7         | Done, opens after B7        |
+| B9  | `secrets-b9-key-management`         | Add REST actions for the key, and setup commands               | B8         | Done, opens after B8        |
+| B10 | `secrets-b10-setup`                 | Add what a setup wizard needs                                  | B9         | Done, opens after B9        |
+| B11 | `secrets-b11-builtin`               | Add the built-in encryption and the hardware states            | B10        | Done, opens after B10       |
+| C2  | `secrets-c2-secrets-addon-type`     | Add the `secrets` add-on type                                  | C1         | Done, opens after C1        |
 
 The numbers are pull requests in `openhab/openhab-core`.
 The branches with an open pull request start from `main`.
@@ -62,8 +63,8 @@ B3 to B6 have this commit through a merge.
 | `secrets-openbao-addon`    | Add the OpenBao secrets add-on `org.openhab.secrets.openbao`    | B1, B2, C2 | Done, opens after B1, B2 and C2 |
 | `secrets-openbao-embedded` | Add embedded mode to the OpenBao add-on (O2)                    | O1         | Done, opens after O1            |
 | `secrets-openbao-alpha4`   | Add a reset, the web UI, logins for people and TLS (O3)         | O2, B7     | Done, opens after O2 and B7     |
-| `secrets-local`            | Add local encryption `org.openhab.secrets.local` (L1)           | B2, C2     | Done, opens after B2 and C2     |
-| `secrets-local-alpha6`     | Add the key actions and setup commands to local encryption (L2) | L1, B9     | Done, opens after L1 and B9     |
+| `secrets-local`            | Local encryption `org.openhab.secrets.local` (L1)               | B2, C2     | Retired, B11 replaces it        |
+| `secrets-local-alpha6`     | Key actions and setup commands of local encryption (L2)         | L1, B9     | Retired, B11 replaces it        |
 | `secrets-test-binding`     | Add `org.openhab.binding.secretstest`, a binding for tests only | A5–A8      | Not for a pull request          |
 
 `secrets-openbao-addon`, `secrets-local` and `secrets-test-binding` start from `openhab-addons` `main` at `89f990ef19`. `secrets-openbao-embedded` starts from `secrets-openbao-addon` at `8a912c8653`, and `secrets-openbao-alpha4` starts from `secrets-openbao-embedded` at `c008e8b324`.
@@ -76,19 +77,31 @@ B3 to B6 have this commit through a merge.
 - **Alpha 6 local encryption.** The branch `secrets-local-alpha6` is at `041287991e`. The add-on offers its key actions to the Main UI, names the setup commands for `systemd-creds`, and describes the use of a YubiKey. 66 tests pass.
 - **Alpha 7 add-ons.** Both depend on B10. The OpenBao branch is at `07e08c2cde`: the add-on reports the state of its server, and offers its recovery key and the setup commands to the Main UI. 162 tests pass or are skipped off their platform. The local encryption branch is at `9bf036118e`: the wizard can create the key before the first password. 67 tests pass.
 - **Alpha 8 OpenBao add-on.** The branch is at `8d7cd199e4`. The add-on tests an external server at the start, does not repeat a refused login for 20 minutes, and offers the command that seals the `secret_id`. Its settings page also shows when the add-on comes from the `addons` folder. 170 tests run, and 2 of them are skipped off their platform.
+- **Alpha 9 OpenBao add-on.** The branch is at `36295967fb`. The add-on reports what protects its key, keeps the variable `OPENHAB_SECRETS_PASSWORD` away from the OpenBao process, and begins again after an interrupted first start. 176 tests pass, and 2 are skipped off their platform.
 - **Test binding.** Its Thing resolves a `secret` setting and goes online only when the SHA-256 of the result matches `expectedSha256`. It never shows the secret. A channel checks a secret in channel configuration, and a switch saves the resolved configuration back so that core must keep the reference.
 
 Static analysis reports one error for each secrets add-on: `addon.xml` uses the type `secrets`, which the published schema does not know yet. The error goes away when C2 is merged and openhab.org publishes the new schema.
+
+## Other Repositories
+
+These branches wait until the Secrets API is accepted in core. None of them has a pull request.
+
+| PR  | Repository                   | Branch                   | Change                                                                  |
+| --- | ---------------------------- | ------------------------ | ----------------------------------------------------------------------- |
+| U5  | `smitopher/openhab-webui`    | `secrets-ui`             | Offer the built-in encryption first, and show the hardware states       |
+| D1  | `smitopher/openhab-distro`   | `secrets-backup`         | Leave the master password out of a backup, and keep it in a restore     |
+| P1  | `smitopher/openhab-linuxpkg` | `hardware-prerequisites` | Recommend the packages for a TPM and a USB token, and add a polkit rule |
+| P2  | `smitopher/openhab-docker`   | `secrets-prerequisites`  | Protect the backup before an upgrade, and add the library for a YubiKey |
 
 ## Beta Criteria
 
 The test releases stay alpha releases until the Secrets API is feature complete, and the first release after that is the beta. Feature complete means that all five phases of the RFC are built, not that they are merged:
 
 - **Phase 1** is code complete.
-- **Phase 2** is built, except the move to a new host in embedded mode.
-- **Phase 3:** the endpoints of `/rest/secrets` for the status, for encryption and for the key are built. Still open are the other endpoints, export masking, the console commands, `SecretStore` with a scope for each add-on, and the OAuth migration.
+- **Phase 2,** the built-in encryption and the OpenBao add-on, is built, except the move to a new host in embedded mode.
+- **Phase 3:** the endpoints of `/rest/secrets` for the status, for encryption and for the key are built, and so are the console commands for the built-in encryption. Still open are the other endpoints, export masking, the other console commands, `SecretStore` with a scope for each add-on, and the OAuth migration.
 - **Phase 4:** resolution for module handlers, profiles and services.
-- **Phase 5:** the Web UI and the documentation. The password fields, the page for the key, and the setup of both add-ons are built. Before the beta, a user must also be able to do the rest in the UI: store a secret and pick a secret. The console and a file editor are not necessary.
+- **Phase 5:** the Web UI and the documentation. The password fields, the page for the key, and the setup of the built-in encryption and of OpenBao are built. Before the beta, a user must also be able to do the rest in the UI: store a secret and pick a secret. The console and a file editor are not necessary.
 
 Two things do not hold back the beta:
 
@@ -280,50 +293,73 @@ Alpha 8 is the alpha 7 archives with five files replaced. Section 7 of the RFC h
 - **Release:** the pre-release [Secrets API alpha 8](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-8). Its tag `secrets-alpha-8` points to `c8cff1a13`.
 - **Image:** none.
 
+### Alpha 9
+
+Alpha 9 moves the encryption of passwords into core. Section 2 of the RFC has the design.
+
+- **Core:** the branch `secrets-alpha-9` at `1bc9fcc1c`. It is `secrets-alpha-8` with B11 merged in. Two bundles differ from alpha 8: `secrets` and `io.rest.secrets`. B11 is at `d2de0aa7c`.
+  - **Built-in encryption.** Core registers the `EncryptionProvider` with the id `openhab`. Its key is in the Java keystore `userdata/secrets/openhab/keystore.p12`. The setting `masterPasswordSource` chooses the master password: `generated`, `file`, `environment` or `hardware`.
+  - **Hardware states.** `PlatformHardwareDetector` finds the TPM, the Secure Enclave and USB tokens, and `GET /rest/secrets/status` returns their states. It never logs in to a token.
+  - **The `software` backend** now also uses a keystore. It converts the key file of the older alphas at the first start.
+- **Main UI:** the branch [`secrets-ui`](https://github.com/smitopher/openhab-webui/tree/secrets-ui) at `a9c0969a`. The first-use wizard offers the built-in encryption first, and the Secrets page shows the hardware.
+- **Distribution:** openhab-distro `main` at `7705293`, with the backup and restore scripts from [`secrets-backup`](https://github.com/smitopher/openhab-distro/tree/secrets-backup) at `8105144`.
+- **OpenBao add-on:** `secrets-openbao-alpha4` at `36295967fb`.
+- **Local encryption:** removed from the archives.
+- **Archives:** the alpha 8 archives with two core bundles, the Main UI bundle, the OpenBao add-on and its README, the backup and restore scripts in `runtime/bin` and `TEST-RELEASE.txt` replaced, and with the JAR file and the README of local encryption removed.
+- **Release:** the pre-release [Secrets API alpha 9](https://github.com/smitopher/openhab-core/releases/tag/secrets-alpha-9). Its tag `secrets-alpha-9` points to `1bc9fcc1c`.
+- **Image:** none.
+
 ## What Was Tested
 
-| Check                                                                 | Result                                                                          |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Unit tests of `config.core`, `thing` and `secrets` on the merged base | 247, 489 and 95 tests pass                                                      |
-| Integration tests of `org.openhab.core.thing.tests`                   | 282 run, 0 failures, 5 skipped                                                  |
-| Unit tests of `secrets` on the branches B3, B4, B5 and B6             | 89, 104, 136 and 159 tests pass. B5 skips 2 and B6 skips 4 off their platform.  |
-| OpenBao add-on                                                        | 83 tests pass. A separate test against a real OpenBao 2.7.3 dev server passes.  |
-| Test binding                                                          | 13 tests pass                                                                   |
-| Alpha 1 on Linux with a virtual TPM                                   | All 14 tests of the [runbook](Secrets-Alpha-Runbook) pass                       |
-| Alpha 1 on Linux with a physical TPM                                  | 13 of the 14 runbook tests pass. One test needs the UI and did not run.         |
-| B3 with SoftHSM2 in WSL                                               | Sealing, opening and every refusal work after the fixes below                   |
-| Alpha 2 on Windows 11 with a firmware TPM 2.0                         | Enrollment, restart, references and a change of the service account pass        |
-| Alpha 2 on macOS 27.3 on an M2 Mac                                    | Enrollment, restart, references and locked folders pass                         |
-| Alpha 2 in Docker with SoftHSM2                                       | Enrollment, references, PIN file modes and a token library without a token pass |
-| Alpha 2.1 on Linux with a physical TPM                                | Every runbook test passes, next to production                                   |
-| Alpha 3 embedded mode on Linux with a physical TPM                    | 23 of 23 checks pass, next to production                                        |
-| Alpha 3 embedded mode on Windows 11 with a firmware TPM 2.0           | 14 of 16 checks pass. The 2 failures were faults of the test script.            |
-| Alpha 3 embedded mode on macOS 27.3 on an M2 Mac                      | 19 of 19 checks pass                                                            |
-| Unit tests of `secrets` on B7, and of the alpha 4 OpenBao add-on      | 188 and 140 tests pass. B7 skips 4 and the add-on skips 2 off their platform.   |
-| Alpha 4 upgrade on Linux with a physical TPM                          | 23 of 23 checks pass after 2 fixes of the test script                           |
-| Alpha 4 upgrade on Windows 11 with a firmware TPM 2.0                 | 18 of 18 checks pass after 1 fix of the test script                             |
-| Alpha 4 fresh installation on macOS 27.3 on an M2 Mac                 | Detection, the first start, a login and a reset work, in a manual test          |
-| Unit tests of B8 and of local encryption                              | 14 and 55 tests pass                                                            |
-| Alpha 5 upgrade on Linux with a physical TPM                          | 17 of 17 checks pass, also with the `software` backend                          |
-| Alpha 5 upgrade on Windows 11 with a firmware TPM 2.0                 | 12 of 12 checks pass                                                            |
-| Alpha 5 fresh installation on macOS 27.3 on an M2 Mac                 | Values from the console and REST work, also after a restart                     |
-| Alpha 5.1 fresh installations on macOS 27.3 on an M2 Mac              | Both add-ons work together, with `secure-enclave` and with `software`           |
-| Alpha 6 unit tests of `config.core`, `thing`, `secrets` and REST      | 247, 492, 189 and 34 tests pass. `secrets` skips 4 off their platform.          |
-| Alpha 6 unit tests of the Main UI                                     | 437 tests pass                                                                  |
-| Alpha 6 upgrade on Linux with a physical TPM                          | Existing values work, and the setup commands from the page make a key           |
-| Alpha 6 upgrade on Windows 11 with a firmware TPM 2.0                 | Existing values work, also after a forced end of openHAB                        |
-| Alpha 6 fresh installation on macOS 27.3 on an M2 Mac                 | Values of both add-ons work, and openHAB refuses a copied value                 |
-| Alpha 6 with a YubiKey 5C NFC on Ubuntu in WSL                        | Both add-ons work. An unplugged token and a wrong PIN get a clear message.      |
-| Alpha 7 unit tests of `secrets`, REST and the Main UI                 | 210, 38 and 465 tests pass. `secrets` skips 4 off their platform.               |
-| Alpha 7 fresh installation on Linux with a physical TPM               | The wizard and its commands work, and 13 of 13 checks pass                      |
-| Alpha 7 fresh installation on Windows 11 with a firmware TPM 2.0      | The wizard works, and 16 of 17 checks pass. The script waited too short.        |
-| Alpha 7 fresh installation on Ubuntu in WSL with a YubiKey 5C NFC     | The wizard works, and 17 of 17 checks pass                                      |
-| Alpha 7 fresh installation and upgrade on macOS 27.3 on an M2 Mac     | Both wizards work, and values from alpha 6 work after the upgrade               |
-| Alpha 8 unit tests of `secrets`, the OpenBao add-on and the Main UI   | 211, 170 and 480 tests pass. `secrets` skips 4 and the add-on skips 2.          |
-| Alpha 8 upgrade on Linux with a physical TPM                          | 11 of 12 checks pass. The failure was a login that an earlier run left behind.  |
-| Alpha 8 upgrade on Windows 11 with a firmware TPM 2.0                 | 10 of 10 checks pass, with an external server and back                          |
-| Alpha 8 upgrade on Ubuntu in WSL with a YubiKey 5C NFC                | 10 of 10 checks pass, with an external server and back                          |
-| Alpha 8 upgrade on macOS 27.3 on an M2 Mac                            | The setup works in a browser, also with a wrong token. This was an older build. |
+| Check                                                                 | Result                                                                           |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Unit tests of `config.core`, `thing` and `secrets` on the merged base | 247, 489 and 95 tests pass                                                       |
+| Integration tests of `org.openhab.core.thing.tests`                   | 282 run, 0 failures, 5 skipped                                                   |
+| Unit tests of `secrets` on the branches B3, B4, B5 and B6             | 89, 104, 136 and 159 tests pass. B5 skips 2 and B6 skips 4 off their platform.   |
+| OpenBao add-on                                                        | 83 tests pass. A separate test against a real OpenBao 2.7.3 dev server passes.   |
+| Test binding                                                          | 13 tests pass                                                                    |
+| Alpha 1 on Linux with a virtual TPM                                   | All 14 tests of the [runbook](Secrets-Alpha-Runbook) pass                        |
+| Alpha 1 on Linux with a physical TPM                                  | 13 of the 14 runbook tests pass. One test needs the UI and did not run.          |
+| B3 with SoftHSM2 in WSL                                               | Sealing, opening and every refusal work after the fixes below                    |
+| Alpha 2 on Windows 11 with a firmware TPM 2.0                         | Enrollment, restart, references and a change of the service account pass         |
+| Alpha 2 on macOS 27.3 on an M2 Mac                                    | Enrollment, restart, references and locked folders pass                          |
+| Alpha 2 in Docker with SoftHSM2                                       | Enrollment, references, PIN file modes and a token library without a token pass  |
+| Alpha 2.1 on Linux with a physical TPM                                | Every runbook test passes, next to production                                    |
+| Alpha 3 embedded mode on Linux with a physical TPM                    | 23 of 23 checks pass, next to production                                         |
+| Alpha 3 embedded mode on Windows 11 with a firmware TPM 2.0           | 14 of 16 checks pass. The 2 failures were faults of the test script.             |
+| Alpha 3 embedded mode on macOS 27.3 on an M2 Mac                      | 19 of 19 checks pass                                                             |
+| Unit tests of `secrets` on B7, and of the alpha 4 OpenBao add-on      | 188 and 140 tests pass. B7 skips 4 and the add-on skips 2 off their platform.    |
+| Alpha 4 upgrade on Linux with a physical TPM                          | 23 of 23 checks pass after 2 fixes of the test script                            |
+| Alpha 4 upgrade on Windows 11 with a firmware TPM 2.0                 | 18 of 18 checks pass after 1 fix of the test script                              |
+| Alpha 4 fresh installation on macOS 27.3 on an M2 Mac                 | Detection, the first start, a login and a reset work, in a manual test           |
+| Unit tests of B8 and of local encryption                              | 14 and 55 tests pass                                                             |
+| Alpha 5 upgrade on Linux with a physical TPM                          | 17 of 17 checks pass, also with the `software` backend                           |
+| Alpha 5 upgrade on Windows 11 with a firmware TPM 2.0                 | 12 of 12 checks pass                                                             |
+| Alpha 5 fresh installation on macOS 27.3 on an M2 Mac                 | Values from the console and REST work, also after a restart                      |
+| Alpha 5.1 fresh installations on macOS 27.3 on an M2 Mac              | Both add-ons work together, with `secure-enclave` and with `software`            |
+| Alpha 6 unit tests of `config.core`, `thing`, `secrets` and REST      | 247, 492, 189 and 34 tests pass. `secrets` skips 4 off their platform.           |
+| Alpha 6 unit tests of the Main UI                                     | 437 tests pass                                                                   |
+| Alpha 6 upgrade on Linux with a physical TPM                          | Existing values work, and the setup commands from the page make a key            |
+| Alpha 6 upgrade on Windows 11 with a firmware TPM 2.0                 | Existing values work, also after a forced end of openHAB                         |
+| Alpha 6 fresh installation on macOS 27.3 on an M2 Mac                 | Values of both add-ons work, and openHAB refuses a copied value                  |
+| Alpha 6 with a YubiKey 5C NFC on Ubuntu in WSL                        | Both add-ons work. An unplugged token and a wrong PIN get a clear message.       |
+| Alpha 7 unit tests of `secrets`, REST and the Main UI                 | 210, 38 and 465 tests pass. `secrets` skips 4 off their platform.                |
+| Alpha 7 fresh installation on Linux with a physical TPM               | The wizard and its commands work, and 13 of 13 checks pass                       |
+| Alpha 7 fresh installation on Windows 11 with a firmware TPM 2.0      | The wizard works, and 16 of 17 checks pass. The script waited too short.         |
+| Alpha 7 fresh installation on Ubuntu in WSL with a YubiKey 5C NFC     | The wizard works, and 17 of 17 checks pass                                       |
+| Alpha 7 fresh installation and upgrade on macOS 27.3 on an M2 Mac     | Both wizards work, and values from alpha 6 work after the upgrade                |
+| Alpha 8 unit tests of `secrets`, the OpenBao add-on and the Main UI   | 211, 170 and 480 tests pass. `secrets` skips 4 and the add-on skips 2.           |
+| Alpha 8 upgrade on Linux with a physical TPM                          | 11 of 12 checks pass. The failure was a login that an earlier run left behind.   |
+| Alpha 8 upgrade on Windows 11 with a firmware TPM 2.0                 | 10 of 10 checks pass, with an external server and back                           |
+| Alpha 8 upgrade on Ubuntu in WSL with a YubiKey 5C NFC                | 10 of 10 checks pass, with an external server and back                           |
+| Alpha 8 upgrade on macOS 27.3 on an M2 Mac                            | The setup works in a browser, also with a wrong token. This was an older build.  |
+| Alpha 9 unit tests of `secrets`, REST and the Main UI                 | 320, 41 and 542 tests. `secrets` skips 4 off their platform.                     |
+| Alpha 9 on Linux with a physical TPM                                  | 30 of 30 checks pass, with the generated password and with the TPM               |
+| Alpha 9 on Windows 11 with a firmware TPM 2.0                         | 23 of 23 checks pass, with the generated password and with the TPM               |
+| Alpha 9 on macOS 27.3 on an M2 Mac                                    | 26 of 26 checks pass, with the generated password and the Secure Enclave         |
+| Alpha 9 backup and restore on the same host                           | 12 of 12 checks pass on Linux, and 13 of 13 on Windows                           |
+| Alpha 9 upgrades from alpha 8 on macOS                                | OpenBao with the `software` backend, and local encryption, both work             |
+| Alpha 9 in the Debian and Alpine images of openhab-docker             | Encryption, an upgrade and a YubiKey work. openHAB ran as root with the YubiKey. |
 
 The first run was in a Hyper-V VM with a virtual TPM.
 The second run was on a mini PC with an Intel firmware TPM (PTT) and Secure Boot off, next to a production openHAB 5.3.0.M6 on the same host.
