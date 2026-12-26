@@ -7,7 +7,7 @@ Use it where no other backend fits: in a container, on a Raspberry Pi without a 
 
 The alpha contains unmerged code. Do not use it for a production installation, and use test values only.
 
-**Test status.** A YubiKey 5C NFC worked with `libykcs11` on Ubuntu in WSL in alpha 6, and with the built-in encryption in the Debian and Alpine images of openhab-docker in alpha 9. openHAB ran as root in those containers. The alpha 2 tests ran with SoftHSM2, a software token, on Linux and in Docker. A report from another token, or from a Raspberry Pi, helps.
+**Test status.** A YubiKey 5C NFC worked with `libykcs11` on Ubuntu in WSL in alpha 6, and with the built-in encryption in the Debian and Alpine images of openhab-docker in alpha 9. openHAB ran as root in those containers. The backend of alpha 9 also worked with a key in slot `82` on Ubuntu in WSL. Slots `83` to `95` are not tested. The alpha 2 tests ran with SoftHSM2, a software token, on Linux and in Docker. A report from another token, or from a Raspberry Pi, helps.
 
 **For a YubiKey on Linux, start with [YubiKey on Linux](#yubikey-on-linux).** The rest of this page is for other tokens and for containers.
 
@@ -32,17 +32,29 @@ The commands are for Ubuntu and Debian, and for a service that runs as the user 
    sudo ykman piv access change-management-key --algorithm AES256 --protect
    ```
 
-1. Look at `sudo ykman piv info`.
-   If slot 9D is in use, stop here.
-   The next step replaces its key, and nothing can bring the old key back.
-1. Create a key and its certificate in slot 9d.
+1. Find a free slot. openHAB needs only one, for any number of secrets.
+   Start with slot `9d`:
+
+   ```bash
+   sudo ykman piv keys info 9d
+   sudo ykman piv info
+   ```
+
+   Slot `9d` is free if the first command answers `No key stored in slot 9D` and the second command does not list the slot.
+   If slot `9d` is in use, check slot `82` in the same way, and then `83` to `95`.
+
+   **Use only a free slot.** The next step replaces a key that is already in the slot, and nothing can bring the old key back. openHAB does not check this, because it never writes to the YubiKey.
+1. Create a key and its certificate in the free slot.
+   If you use another slot than `9d`, replace `9d` in both `ykman` commands.
    With this touch policy, openHAB can start when nobody is there.
 
    ```bash
-   sudo ykman piv keys generate --algorithm ECCP256 --pin-policy ONCE --touch-policy NEVER 9d /root/9d.pem
-   sudo ykman piv certificates generate --subject "CN=openHAB" --valid-days 3650 9d /root/9d.pem
-   sudo rm /root/9d.pem
+   sudo ykman piv keys generate --algorithm ECCP256 --pin-policy ONCE --touch-policy NEVER 9d /root/openhab.pem
+   sudo ykman piv certificates generate --subject "CN=openHAB" --valid-days 3650 9d /root/openhab.pem
+   sudo rm /root/openhab.pem
    ```
+
+   Keep this key for openHAB only. If another program replaces or deletes it, openHAB cannot open the values that it protected. The built-in encryption then needs its recovery key.
 
 1. Allow openHAB to use the smart card service.
    Without this rule, only a person who is logged in at the host can use it.
@@ -75,6 +87,14 @@ The commands are for Ubuntu and Debian, and for a service that runs as the user 
    | PKCS#11 Library   | `/usr/lib/x86_64-linux-gnu/libykcs11.so` |
    | PKCS#11 Key Alias | `X.509 Certificate for Key Management`   |
    | PKCS#11 PIN File  | `/etc/openhab-yubikey.pin`               |
+
+   The key alias depends on the slot:
+
+   | Slot         | PKCS#11 Key Alias                                                               |
+   |--------------|---------------------------------------------------------------------------------|
+   | `9d`         | `X.509 Certificate for Key Management`                                          |
+   | `82`         | `X.509 Certificate for Retired Key 1`                                           |
+   | `83` to `95` | `X.509 Certificate for Retired Key 2` to `X.509 Certificate for Retired Key 20` |
 
    On a Raspberry Pi with a 64-bit system, the library is in `/usr/lib/aarch64-linux-gnu`.
 
